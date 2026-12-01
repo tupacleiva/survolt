@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcula tu sistema solar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<style>
+/* VOICE: directo, de eléctrico de barrio; cuentas claras, sin jerga.
+   IDEA: la boleta de luz y el afiche SurVolt: cajas negras, bordes gruesos, rayo.
+   PICTURE: el resultado en grande (batería, paneles, inversor) que cambia en vivo.
+   COLOUR and TYPE: blanco y negro puro como el afiche; Archivo 900 para cifras y títulos.
+   LAYOUT: una columna de pasos numerados; en pantallas anchas el resultado queda fijo a la derecha. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#000,#fff);--inv:light-dark(#fff,#000);--mute:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:900}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px}
+.top svg{width:38px;height:38px}
+.lg1{font-size:30px;font-weight:900;letter-spacing:2px;line-height:1}
+.lg2{font-size:10.5px;font-weight:700;letter-spacing:3px}
+.hero{background:var(--ink);color:var(--inv);text-align:center;padding:18px 16px 20px}
+.hero h1{margin:0;font-size:clamp(32px,8vw,52px);line-height:1.02;font-weight:900;text-wrap:balance}
+.hero p{margin:8px auto 0;max-width:34em;font-weight:500}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.res{position:sticky;top:16px}}
+.step{border:4px solid var(--ink);margin-bottom:18px}
+.sh{background:var(--ink);color:var(--inv);display:flex;align-items:center;gap:10px;padding:10px 14px}
+.sh .n{width:30px;height:30px;border-radius:50%;background:var(--inv);color:var(--ink);display:grid;place-items:center;font-weight:900;flex:none}
+.sh h2{margin:0;font-size:21px;line-height:1.1;font-weight:900}
+.sb{padding:14px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+input[type=number]{font:900 28px Archivo,sans-serif;width:150px;padding:6px 10px;border:3px solid var(--ink);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:currentColor;height:44px}
+.unit{font-weight:900;font-size:20px}
+.calc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:17px}
+.pill{border:3px solid var(--ink);padding:4px 10px;font-weight:700;white-space:nowrap}
+.pill.k{background:var(--ink);color:var(--inv);font-weight:900}
+.op{font-weight:900;font-size:24px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{font:inherit;cursor:pointer;min-height:48px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px;text-align:center;font-weight:700}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--inv)}
+.opt:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.opt b{display:block;font-size:22px;line-height:1.1}
+.opt small{display:block;font-size:13px;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(min-width:560px){.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;border:2px solid currentColor;padding:0 5px;margin-top:4px}
+.bars{margin-top:14px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;align-items:center;gap:8px;font-size:14px}
+.bar .t{height:18px;border:2px solid var(--ink)}
+.bar .f{height:100%;background:var(--ink)}
+.bar .v{text-align:right;font-weight:900;white-space:nowrap}
+.ap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chk{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);padding:8px 10px;min-height:48px;cursor:pointer;font-weight:700;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:currentColor;flex:none}
+.chk small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
+.tot{margin-top:12px;font-size:17px}
+.res{border:4px solid var(--ink)}
+.rh{background:var(--ink);color:var(--inv);padding:12px 14px;font-size:22px;font-weight:900}
+.ri{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:3px solid var(--ink)}
+.ri:first-of-type{border-top:0}
+.ri svg{width:46px;height:48px;flex:none}
+.ri .l{font-size:14px;font-weight:700}
+.ri .big{font-size:clamp(26px,6vw,34px);font-weight:900;line-height:1.05;white-space:nowrap}
+.ri .s{font-size:14px;color:var(--mute)}
+.cta{display:block;margin:14px;text-align:center;background:var(--ink);color:var(--inv);text-decoration:none;font-weight:900;font-size:18px;padding:14px;min-height:48px}
+.num{text-align:center;font-weight:700;margin:-6px 14px 12px}
+.note{font-size:13px;color:var(--mute);padding:0 14px 14px;margin:0}
+.warn{border:3px solid var(--ink);padding:10px 12px;margin-top:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top" aria-label="SurVolt">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="currentColor"/><path d="M27 2L9 28H22L17 46L37 18H24Z" fill="var(--bg)"/></svg>
+  <div><div class="lg1">SURVOLT</div><div class="lg2">SOLUCIONES ELÉCTRICAS</div></div>
+</header>
+<section class="hero">
+  <h1>Calcula tu sistema solar</h1>
+  <p>Con tu boleta de luz, en cuatro pasos. Elige batería, paneles e inversor y mándanos el resultado.</p>
+</section>
+
+<main class="wrap">
+<div>
+  <section class="step">
+    <div class="sh"><span class="n">1</span><h2>Mira tu boleta</h2></div>
+    <div class="sb">
+      <label for="kwh">Escribe tu <b>"Consumo promedio 12 meses"</b></label>
+      <div class="row" style="margin-top:6px"><input id="kwh" type="number" inputmode="numeric" min="10" max="2000" value="120"><span class="unit">kWh al mes</span></div>
+      <input id="kwhR" type="range" min="30" max="600" step="5" value="120" aria-label="Consumo mensual">
+      <div class="calc"><span class="pill" id="c1a">120 kWh</span><span class="op">÷</span><span class="pill">30 días</span><span class="op">=</span><span class="pill k" id="c1b">4 kWh al día</span></div>
+      <p class="hint">Si en invierno gastas mucho más, usa el consumo de ese mes.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="sh"><span class="n">2</span><h2>Días de autonomía y batería</h2></div>
+    <div class="sb">
+      <div id="dias" class="seg" role="group" aria-label="Días de autonomía"></div>
+      <div class="calc"><span class="pill" id="c2a">4 kWh</span><span class="op">×</span><span class="pill" id="c2b">2 días</span><span class="op">=</span><span class="pill k" id="c2c">8 kWh</span></div>
+      <div id="bats" class="cards c4" role="group" aria-label="Baterías Felicity"></div>
+      <p class="hint">Baterías de litio Felicity Solar de 48 V. Se usa el 90 % de su capacidad. La autonomía es sin red y sin sol; con paneles, la batería se recarga de día.</p>
+      <div class="warn" id="bwarn" hidden></div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="sh"><span class="n">3</span><h2>Paneles solares</h2></div>
+    <div class="sb">
+      <div id="pans" class="cards c3" role="group" aria-label="Cantidad de paneles"></div>
+      <div class="bars" id="pbars"></div>
+      <p class="hint">Paneles OSDA 585 W bifacial. Estimación para el Biobío: cada panel genera cerca de 3,3 kWh al día en verano y 1 kWh en invierno.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="sh"><span class="n">4</span><h2>¿Qué usas al mismo tiempo?</h2></div>
+    <div class="sb">
+      <div id="aps" class="ap"></div>
+      <div class="tot" id="tot"></div>
+      <p class="hint">El inversor debe aguantar todo lo que enciendes a la vez. Revisa también la "Potencia conectada" de tu boleta: el inversor no debería pasarla.</p>
+    </div>
+  </section>
+</div>
+
+<aside class="res" aria-live="polite">
+  <div class="rh">Tu sistema SurVolt</div>
+  <div id="rlist"></div>
+  <a class="cta" id="wa" href="https://wa.me/56991589382">Enviar a SurVolt por WhatsApp</a>
+  <p class="num">Guido · +56 9 9158 9382</p>
+  <p class="note">Cálculo referencial. Confirmamos el sistema con tu boleta y una visita a tu casa.</p>
+</aside>
+</main>
+
+<script>
+{
+const BATS=[5.12,8.75,14.3,23.5], PANS=[4,6,8], PW=585, VER=3.3, INV=1.0, USE=0.9;
+const APS=[['Refrigerador',150,1],['Luces, TV y cargadores',300,1],['Computador',200,0],['Lavadora',500,0],['Bomba de agua',750,0],['Microondas',1200,0],['Plancha',1200,0],['Secador de pelo',1800,0],['Hervidor',2000,0],['Estufa eléctrica',2000,0],['Horno eléctrico',2500,0]];
+const st={kwh:120,dias:2,bat:null,pan:null,on:APS.map(a=>!!a[2])};
+const f=(n,d=1)=>n.toLocaleString('es-CL',{maximumFractionDigits:d,minimumFractionDigits:0});
+const $=id=>document.getElementById(id);
+const IC={
+ bat:'<svg viewBox="0 0 48 50" aria-hidden="true"><rect x="6" y="10" width="36" height="36" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="3.5"/><rect x="12" y="4" width="8" height="6" rx="1" fill="currentColor"/><rect x="28" y="4" width="8" height="6" rx="1" fill="currentColor"/><path d="M26 15L16 30H23L21 41L32 25H25Z" fill="currentColor"/></svg>',
+ pan:'<svg viewBox="0 0 48 50" aria-hidden="true"><path d="M8 6H40L45 34H3Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16.5 7L14.5 33M24 7V33M31.5 7L33.5 33M6 15.5H42M4.6 24.5H43.4" stroke="var(--bg)" stroke-width="2" fill="none"/><path d="M24 35V46M15 46H33" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ inv:'<svg viewBox="0 0 48 50" aria-hidden="true"><rect x="7" y="3" width="34" height="44" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="3.5"/><rect x="13" y="9" width="22" height="12" rx="2" fill="currentColor"/><path d="M16 15C18 11 20 11 22 15S26 19 28 15S31 11 33 13" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="32" r="3" fill="currentColor"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M14 41H34" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
+};
+const diario=()=>st.kwh/30;
+const recBat=()=>{const need=diario()*st.dias;return BATS.find(b=>b*USE>=need*0.97)??null};
+const recPan=()=>{const d=diario();return PANS.find(n=>n*(VER+INV)/2>=d)??null};
+const watts=()=>APS.reduce((s,a,i)=>s+(st.on[i]?a[1]:0),0);
+const recInv=w=>w<=5000?6:w<=6800?8:null;
+
+$('dias').innerHTML=[1,2,3].map(d=>`<button class="opt" data-d="${d}"><b>${d}</b><small>${d>1?'días':'día'}</small></button>`).join('');
+$('aps').innerHTML=APS.map((a,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${a[2]?'checked':''}><span>${a[0]}<small>${f(a[1],0)} W</small></span></label>`).join('');
+
+function render(){
+  const d=diario(), need=d*st.dias, rb=recBat(), rp=recPan();
+  const bat=st.bat??rb, pan=st.pan??rp, w=watts(), inv=recInv(w);
+  $('c1a').textContent=f(st.kwh,0)+' kWh';
+  $('c1b').textContent=f(d)+' kWh al día';
+  $('c2a').textContent=f(d)+' kWh';
+  $('c2b').textContent=st.dias+(st.dias>1?' días':' día');
+  $('c2c').textContent=f(need)+' kWh';
+  for(const b of $('dias').children) b.setAttribute('aria-pressed',+b.dataset.d===st.dias);
+  $('bats').innerHTML=BATS.map(b=>{const days=b*USE/d;return `<button class="opt" data-b="${b}" aria-pressed="${b===bat}"><b>${f(b,2)} kWh</b><small>${days>=10?'más de 10 días':'≈ '+f(days)+(days<1.05&&days>0.95?' día':' días')}</small>${b===rb?'<span class="tag">RECOMENDADA</span>':''}</button>`}).join('');
+  const bw=$('bwarn');
+  if(!rb){bw.hidden=false;bw.innerHTML='<b>Necesitas más de 23,5 kWh.</b> Escríbenos y armamos un banco de baterías a tu medida.'}
+  else if(bat&&bat*USE<need*0.97){bw.hidden=false;bw.textContent='Con esta batería tendrías menos días de los que elegiste.'}
+  else bw.hidden=true;
+  $('pans').innerHTML=PANS.map(n=>`<button class="opt" data-p="${n}" aria-pressed="${n===pan}"><b>${n} paneles</b><small>${f(n*PW/1000,2)} kWp</small>${n===rp?'<span class="tag">RECOMENDADO</span>':''}</button>`).join('');
+  const pn=pan??8, gv=pn*VER, gi=pn*INV, mx=Math.max(gv,d)*1.05;
+  const bar=(l,v)=>`<div class="bar"><span>${l}</span><div class="t"><div class="f" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="v">${f(v)} kWh</span></div>`;
+  $('pbars').innerHTML=bar('Tu consumo',d)+bar('Verano',gv)+bar('Invierno',gi)+(rp?'':'<div class="warn"><b>Tu consumo pide más de 8 paneles.</b> Escríbenos y lo calculamos contigo.</div>');
+  $('tot').innerHTML=`Encendido a la vez: <b>${f(w,0)} W</b> → ${inv?'inversor de <b>'+inv+' kW</b>':'<b>más de lo que soporta un inversor de 8 kW</b>, consúltanos'}`;
+  const it=(ic,l,big,s)=>`<div class="ri">${ic}<div><div class="l">${l}</div><div class="big">${big}</div><div class="s">${s}</div></div></div>`;
+  $('rlist').innerHTML=
+    it(IC.bat,'Batería de litio Felicity',bat?f(bat,2)+' kWh':'Consultar',bat?'≈ '+f(bat*USE/d)+' días de autonomía':'Más de 23,5 kWh')+
+    it(IC.pan,'Paneles OSDA 585 W',pan?pan+' paneles':'Consultar',pan?f(pan*PW/1000,2)+' kWp en total':'Más de 8 paneles')+
+    it(IC.inv,'Inversor Felicity Solar',inv?inv+' kW':'Consultar',f(w,0)+' W encendidos a la vez');
+  const msg=`Hola, calculé mi sistema solar en la calculadora SurVolt:\n- Consumo: ${f(st.kwh,0)} kWh al mes (${f(d)} kWh al día)\n- Autonomía: ${st.dias} ${st.dias>1?'días':'día'}\n- Batería: ${bat?f(bat,2)+' kWh':'consultar'}\n- Paneles: ${pan?pan+' x 585 W':'consultar'}\n- Inversor: ${inv?inv+' kW':'consultar'} (${f(w,0)} W a la vez)\nQuiero una cotización.`;
+  $('wa').href='https://wa.me/56991589382?text='+encodeURIComponent(msg);
+}
+
+function setKwh(v){v=Math.round(+v);if(!isFinite(v)||v<1)return;st.kwh=Math.min(v,5000);st.bat=null;st.pan=null;$('kwhR').value=Math.min(600,Math.max(30,st.kwh));render()}
+$('kwh').addEventListener('input',e=>setKwh(e.target.value));
+$('kwhR').addEventListener('input',e=>{$('kwh').value=e.target.value;setKwh(e.target.value)});
+$('dias').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;st.dias=+b.dataset.d;st.bat=null;render()});
+$('bats').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;st.bat=+b.dataset.b;render()});
+$('pans').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.pan=+b.dataset.p;render()});
+$('aps').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;st.on[+i]=e.target.checked;render()});
+render();
+}
+</script>
+</body>
+</html>
