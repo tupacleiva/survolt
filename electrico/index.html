@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>Eléctrico a domicilio · Presupuestos</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#14171c;--mut:#6b7280;--line:#e5e7eb;--acc:#f5b800;--acc2:#111418;--ok:#16a34a;--bad:#dc2626;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:80px}
+header{position:sticky;top:0;z-index:5;background:var(--acc2);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:16px;margin:0;flex:1;display:flex;align-items:center;gap:6px}
+header svg{width:20px;height:20px;fill:var(--acc)}
+.chip{font-size:12px;padding:4px 9px;border-radius:99px;background:#2a2f37;color:#ddd;cursor:pointer;white-space:nowrap}
+.chip.ok{background:#14532d;color:#bbf7d0}.chip.pend{background:#78350f;color:#fde68a}.chip.err{background:#7f1d1d;color:#fecaca}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .n{background:var(--acc);color:#111;border-radius:6px;font-size:12px;padding:1px 7px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:10px 0}
+label.ck input{width:auto}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:inherit}
+input::placeholder{color:#9ca3af}
+textarea{min-height:60px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,.btnlink{font:inherit;border:0;border-radius:8px;padding:9px 12px;background:#e5e7eb;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.pri{background:var(--acc);color:#111;font-weight:600}
+button.dark{background:var(--acc2);color:#fff}
+button.del{background:#fee2e2;color:var(--bad)}
+button.sm{padding:5px 9px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;padding:8px 4px 10px;font-size:12px;color:var(--mut)}
+nav button b{display:block;font-size:18px;font-weight:400}
+nav button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 3px 0 var(--acc)}
+.rec{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.rec-h{display:flex;gap:8px;align-items:center}
+.rec-h input{font-weight:600}
+.rec-h b{white-space:nowrap}
+.rec .res{font-size:13px;color:var(--mut);margin-top:6px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.cnt{display:flex;align-items:center;justify-content:space-between;background:#f9fafb;border-radius:8px;padding:5px 6px;gap:4px}
+.cnt span{font-size:12.5px;line-height:1.2;flex:1}
+.cnt .ctl{display:flex;align-items:center;gap:2px}
+.cnt .ctl button{width:28px;height:28px;padding:0;font-size:16px}
+.cnt .ctl input{width:38px;text-align:center;padding:4px 2px}
+.cnt.has{background:#fef9c3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-size:13px;padding:5px 10px;border-radius:99px;background:#f3f4f6;border:1px solid var(--line)}
+.chips button.on{background:var(--acc2);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+td input{padding:5px 6px}
+.q{width:72px;text-align:right}
+.tot{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.tot.big{font-size:19px;font-weight:700;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.tot.int{color:var(--mut);font-size:13px}
+.mut{color:var(--mut);font-size:13px}
+.sug{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;line-height:1.45}
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.modo div{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.modo div.on{border-color:var(--acc);background:#fffbeb}
+.modo b{display:block;font-size:17px;margin:2px 0}
+.xrow{display:grid;grid-template-columns:1fr 100px 36px;gap:6px;margin-bottom:6px}
+.xrow4{display:grid;grid-template-columns:1fr 56px 84px 36px;gap:6px;margin-bottom:6px}
+.prow{display:grid;grid-template-columns:118px 1fr 90px 36px;gap:6px;margin-bottom:6px}
+.obra{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:center}
+.obra .r{text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:#e5e7eb}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi div{background:var(--card);border-radius:var(--r);padding:12px}
+.kpi b{display:block;font-size:18px}
+.banner{background:#fef3c7;border:1px solid #fcd34d;padding:10px;border-radius:10px;font-size:13.5px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:9;pointer-events:none;max-width:90%}
+.toast.on{opacity:.95}
+#print{display:none}
+#print{font-size:10.5pt;color:#000}
+#print .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:12px;gap:20px}
+#print .ph h1{font-size:18pt;margin:0;display:flex;align-items:center;gap:6px}
+#print .ph svg{width:22px;height:22px}
+#print .meta{text-align:right;font-size:10pt;line-height:1.4}
+#print .cli{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;font-size:10pt;margin-bottom:10px;background:#f2f2f2;padding:8px 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print h3{font-size:11pt;margin:14px 0 4px;border-bottom:1px solid #000;padding-bottom:2px}
+#print table td{padding:4px 2px;border-bottom:1px solid #ddd;font-size:10pt}
+#print small{color:#444}
+#print .tt{margin:10px 0 0 auto;width:58%}
+#print .tt td{border:0;padding:2px}
+#print .tt tr.big td{font-size:13pt;font-weight:700;border-top:2px solid #000;padding-top:5px}
+#print ul{margin:4px 0;padding-left:18px;font-size:9.5pt;line-height:1.45}
+#print .firma{margin-top:34px;width:240px;border-top:1px solid #000;text-align:center;padding-top:4px;font-size:10pt}
+@media print{
+  @page{size:letter;margin:15mm 14mm}
+  body{background:#fff;padding:0}
+  header,nav,main,.toast{display:none!important}
+  #print{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="hTitulo">Eléctrico a domicilio</span></h1>
+  <span class="chip" id="estado" data-a="sync">…</span>
+</header>
+<main id="main"></main>
+<nav>
+  <button data-tab="obras"><b>📋</b>Obras</button>
+  <button data-tab="editor"><b>⚡</b>Presupuesto</button>
+  <button data-tab="precios"><b>💲</b>Precios</button>
+  <button data-tab="ajustes"><b>⚙️</b>Ajustes</button>
+</nav>
+<div id="print"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImp" accept=".json,application/json" style="display:none">
+
+<script>
+/* ===================== Valores de ejemplo (se reemplazan por los de la planilla) ===================== */
+const DEF = {
+  mo: [
+    {id:'luz',     nombre:'Punto de luz',                         unidad:'c/u', precio:14000, tipo:'centro'},
+    {id:'int1',    nombre:'Interruptor simple 9/12',              unidad:'c/u', precio:10000, tipo:'centro'},
+    {id:'int2',    nombre:'Interruptor doble 9/15',               unidad:'c/u', precio:12000, tipo:'centro'},
+    {id:'int3',    nombre:'Interruptor escalera 9/24',            unidad:'c/u', precio:14000, tipo:'centro'},
+    {id:'enc10',   nombre:'Enchufe doble 10 A',                   unidad:'c/u', precio:14000, tipo:'centro'},
+    {id:'enc16',   nombre:'Enchufe 16 A',                         unidad:'c/u', precio:18000, tipo:'centro'},
+    {id:'encExt',  nombre:'Enchufe exterior IP44',                unidad:'c/u', precio:18000, tipo:'centro'},
+    {id:'esp',     nombre:'Centro especial (horno, encimera, termo)', unidad:'c/u', precio:35000, tipo:'centro'},
+    {id:'datos',   nombre:'Punto datos / TV',                     unidad:'c/u', precio:12000, tipo:'centro'},
+    {id:'tablero', nombre:'Armado e instalación de tablero',      unidad:'c/u', precio:70000, tipo:'global'},
+    {id:'circuito',nombre:'Circuito en tablero',                  unidad:'c/u', precio:12000, tipo:'global'},
+    {id:'tierra',  nombre:'Puesta a tierra (barra y conexión)',   unidad:'c/u', precio:45000, tipo:'global'},
+    {id:'acometida',nombre:'Alimentador empalme a tablero',       unidad:'m',   precio:3500,  tipo:'global'},
+    {id:'canalExtra',nombre:'Canalización adicional',             unidad:'m',   precio:3000,  tipo:'global'},
+    {id:'retiro',  nombre:'Retiro de instalación existente',      unidad:'m²',  precio:2500,  tipo:'global'}
+  ],
+  mat: [
+    {id:'cable15',   nombre:'Cable 1,5 mm² libre de halógeno', unidad:'m',   precio:450,   link:''},
+    {id:'cable25',   nombre:'Cable 2,5 mm² libre de halógeno', unidad:'m',   precio:650,   link:''},
+    {id:'cable4',    nombre:'Cable 4 mm² libre de halógeno',   unidad:'m',   precio:1100,  link:''},
+    {id:'cable6',    nombre:'Cable 6 mm² (alimentador / tierra)', unidad:'m', precio:1600, link:''},
+    {id:'tubo20',    nombre:'Tubo conduit 20 mm',              unidad:'m',   precio:450,   link:''},
+    {id:'tubo25',    nombre:'Tubo conduit 25 mm',              unidad:'m',   precio:650,   link:''},
+    {id:'cajaChuqui',nombre:'Caja de centro (chuqui)',         unidad:'c/u', precio:450,   link:''},
+    {id:'cajaDeriv', nombre:'Caja de derivación',              unidad:'c/u', precio:1200,  link:''},
+    {id:'modInt1',   nombre:'Mecanismo interruptor 9/12',      unidad:'c/u', precio:2200,  link:''},
+    {id:'modInt2',   nombre:'Mecanismo interruptor 9/15',      unidad:'c/u', precio:3500,  link:''},
+    {id:'modInt3',   nombre:'Mecanismo interruptor 9/24',      unidad:'c/u', precio:2800,  link:''},
+    {id:'modEnc10',  nombre:'Mecanismo enchufe doble 10 A',    unidad:'c/u', precio:2500,  link:''},
+    {id:'modEnc16',  nombre:'Mecanismo enchufe 16 A',          unidad:'c/u', precio:3800,  link:''},
+    {id:'modEncIP',  nombre:'Enchufe exterior IP44',           unidad:'c/u', precio:6500,  link:''},
+    {id:'modDatos',  nombre:'Mecanismo datos / TV',            unidad:'c/u', precio:4500,  link:''},
+    {id:'placa',     nombre:'Soporte y placa',                 unidad:'c/u', precio:1800,  link:''},
+    {id:'plafon',    nombre:'Portalámpara / plafón',           unidad:'c/u', precio:3500,  link:''},
+    {id:'autom10',   nombre:'Automático 1x10 A',               unidad:'c/u', precio:4500,  link:''},
+    {id:'autom16',   nombre:'Automático 1x16 A',               unidad:'c/u', precio:4500,  link:''},
+    {id:'autom20',   nombre:'Automático 1x20 A',               unidad:'c/u', precio:5500,  link:''},
+    {id:'dif',       nombre:'Diferencial 2x25 A 30 mA',        unidad:'c/u', precio:22000, link:''},
+    {id:'general',   nombre:'Automático general 2x25 A',       unidad:'c/u', precio:9500,  link:''},
+    {id:'luzPiloto', nombre:'Luz piloto',                      unidad:'c/u', precio:3500,  link:''},
+    {id:'tablero12', nombre:'Tablero embutido 12 módulos',     unidad:'c/u', precio:22000, link:''},
+    {id:'tablero24', nombre:'Tablero embutido 24 módulos',     unidad:'c/u', precio:38000, link:''},
+    {id:'tablero36', nombre:'Tablero embutido 36 módulos',     unidad:'c/u', precio:55000, link:''},
+    {id:'barraCooper',nombre:'Barra cooper 5/8" con conector', unidad:'c/u', precio:16000, link:''},
+    {id:'insumos',   nombre:'Insumos (cinta, conectores, fijaciones)', unidad:'gl', precio:20000, link:''}
+  ],
+  serv: [
+    {id:'visita',  nombre:'Visita técnica y diagnóstico',                    unidad:'c/u', precio:25000},
+    {id:'te1',     nombre:'Declaración TE1 (plano, memoria e ingreso SEC)',  unidad:'c/u', precio:150000},
+    {id:'te1amp',  nombre:'Declaración TE1 de ampliación / regularización',  unidad:'c/u', precio:120000},
+    {id:'empalme', nombre:'Tramitación de empalme nuevo',                    unidad:'c/u', precio:150000},
+    {id:'aumento', nombre:'Aumento de capacidad de empalme',                 unidad:'c/u', precio:100000},
+    {id:'certif',  nombre:'Inspección y certificado de instalación',         unidad:'c/u', precio:60000}
+  ],
+  param: {valorM2:10000, metrosPorCentro:6, metrosEspecial:12, maxLuzCircuito:10, maxEnchufeCircuito:8, maxEnc16Circuito:3, circuitosPorDif:3, margen:25, abonoPct:50, plazoDias:5, validezDias:15, garantiaMeses:6}
+};
+const PARAM_DESC = {
+  valorM2:'Mano de obra por m² (modo por m²)', metrosPorCentro:'Metros de tubo promedio por centro',
+  metrosEspecial:'Metros de línea por centro especial', maxLuzCircuito:'Máx. puntos de luz por circuito',
+  maxEnchufeCircuito:'Máx. enchufes 10 A por circuito', maxEnc16Circuito:'Máx. enchufes 16 A por circuito',
+  circuitosPorDif:'Circuitos por diferencial', margen:'Margen materiales por defecto (%)',
+  abonoPct:'Abono inicial por defecto (%)', plazoDias:'Plazo por defecto (días hábiles)',
+  validezDias:'Validez del presupuesto (días)', garantiaMeses:'Garantía mano de obra (meses)'
+};
+const DEF_CFG = {url:'', key:'', negocio:'Eléctrico a domicilio', nombre:'Tupac Leiva Soria', cargo:'Instalador eléctrico autorizado SEC', telefono:'+56 9 2045 5657', email:'', rut:''};
+const ESTADOS = ['Cotizado','Aprobado','En ejecución','Terminado','TE1 ingresado','Cerrado','Rechazado'];
+const EST_COLOR = {'Cotizado':'#e0e7ff;color:#3730a3','Aprobado':'#dcfce7;color:#166534','En ejecución':'#fef3c7;color:#92400e','Terminado':'#cffafe;color:#155e75','TE1 ingresado':'#ede9fe;color:#5b21b6','Cerrado':'#e5e7eb;color:#374151','Rechazado':'#fee2e2;color:#991b1b'};
+const TIPOS = ['Casa completa','Ampliación','Regularización / TE1','Remodelación','Reparación de falla','Otro'];
+/* Recintos típicos con centros sugeridos (se editan después) */
+const PRESETS = {
+  'Living-comedor':{luz:2,int1:2,enc10:4,datos:1},
+  'Cocina':{luz:2,int1:1,enc10:3,enc16:2},
+  'Dormitorio':{luz:1,int1:1,enc10:3},
+  'Baño':{luz:2,int2:1,enc10:1},
+  'Pasillo':{luz:2,int3:2},
+  'Logia':{luz:1,int1:1,enc16:2},
+  'Exterior':{luz:2,int1:1,encExt:1},
+  'Bodega':{luz:1,int1:1,enc10:1}
+};
+
+/* ===================== Utilidades ===================== */
+const $ = s => document.querySelector(s);
+const num = v => {
+  if(typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v ?? '').trim().replace(/\$|\s/g, '');
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');   // 14.000 o 14.000,5
+  const n = parseFloat(s.replace(',', '.')); return isFinite(n) ? n : 0;
+};
+const numIn = num;
+const fmt = n => '$' + Math.round(n || 0).toLocaleString('es-CL');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const clone = o => JSON.parse(JSON.stringify(o));
+const hoy = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fFecha = s => { if(!s) return ''; const [y,m,d] = String(s).slice(0,10).split('-'); return d ? `${d}-${m}-${y}` : s; };
+const LS = {
+  get(k,d){ try{ const v = localStorage.getItem('elec_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('elec_'+k, JSON.stringify(v)); }catch(e){} }
+};
+function setPath(obj, path, val){
+  const ks = path.split('.'); let o = obj;
+  for(let i=0;i<ks.length-1;i++){ if(o[ks[i]] == null) o[ks[i]] = {}; o = o[ks[i]]; }
+  const last = ks[ks.length-1];
+  if(val === '' && (path.startsWith('matOv.') || path.startsWith('global.'))) delete o[last]; else o[last] = val;
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 2600); }
+const setT = (id, t) => { const el = document.getElementById(id); if(el) el.textContent = t; };
+const setH = (id, h) => { const el = document.getElementById(id); if(el) el.innerHTML = h; };
+
+/* ===================== Estado ===================== */
+const S = {
+  cfg: {...DEF_CFG, ...LS.get('cfg', {})},
+  precios: LS.get('precios', null) || clone(DEF),
+  obras: LS.get('obras', []),
+  pend: LS.get('pend', []),
+  pendDel: LS.get('pendDel', []),
+  sheetUrl: LS.get('sheetUrl', ''),
+  cur: null, tab: 'obras', filtro: {q:'', est:''}, showAllMat: false,
+  preciosVacios: false, syncing: false, err: false
+};
+S.precios.param = {...DEF.param, ...(S.precios.param || {})};
+function normObra(o){
+  const base = {cliente:'', telefono:'', direccion:'', comuna:'', tipo:'Casa completa', m2:'', estado:'Cotizado', notas:'', recintos:[], global:{}, extrasMO:[], modo:'centro',
+    matOv:{}, matExtra:[], matCliente:false, margen:DEF.param.margen, serv:{}, descuento:'', iva:false, abonoPct:DEF.param.abonoPct, plazoDias:DEF.param.plazoDias,
+    validezDias:DEF.param.validezDias, detalleMat:false, pagos:[], precios:clone(S.precios), preciosFecha:'', actualizado:0};
+  const n = {...base, ...o};
+  n.precios.param = {...DEF.param, ...(n.precios.param || {})};
+  n.recintos.forEach(r => { r.c = r.c || {}; });
+  return n;
+}
+S.obras = S.obras.map(normObra);
+
+/* ===================== Cálculo ===================== */
+function calc(o){
+  const P = o.precios, par = P.param;
+  const centros = P.mo.filter(m => m.tipo === 'centro');
+  const globales = P.mo.filter(m => m.tipo !== 'centro');
+  const t = {}; centros.forEach(c => t[c.id] = 0);
+  o.recintos.forEach(r => centros.forEach(c => t[c.id] += numIn(r.c[c.id])));
+  const g = id => t[id] || 0;
+  const nCentros = Object.values(t).reduce((a,b) => a+b, 0);
+  const div = (a,b) => a > 0 ? Math.ceil(a / Math.max(1, num(b))) : 0;
+
+  // Circuitos sugeridos
+  const cAlum = div(g('luz'), par.maxLuzCircuito);
+  const cEnc  = div(g('enc10') + g('encExt'), par.maxEnchufeCircuito);
+  const cE16  = div(g('enc16'), par.maxEnc16Circuito);
+  const cEsp  = g('esp');
+  const circ = cAlum + cEnc + cE16 + cEsp;
+  const dif = div(circ, par.circuitosPorDif);
+  const modulos = circ ? 2 + dif*2 + circ + 1 : 0;
+  const tabSize = !modulos ? 0 : modulos <= 12 ? 12 : modulos <= 24 ? 24 : 36;
+  const auto = {tablero: circ ? 1 : 0, circuito: circ};
+  const gq = id => { const v = o.global[id]; return (v === '' || v == null) ? (auto[id] || 0) : numIn(v); };
+
+  // Mano de obra
+  const prMO = id => num((P.mo.find(m => m.id === id) || {}).precio);
+  const porRecinto = o.recintos.map(r => ({nombre:r.nombre, monto: centros.reduce((s,c) => s + numIn(r.c[c.id]) * num(c.precio), 0)}));
+  const moCentros = porRecinto.reduce((s,x) => s + x.monto, 0);
+  const glob = globales.map(m => { const cant = gq(m.id); return {id:m.id, nombre:m.nombre, unidad:m.unidad, cant, auto:auto[m.id] || 0, precio:num(m.precio), monto:cant*num(m.precio)}; });
+  const moGlob = glob.reduce((s,x) => s + x.monto, 0);
+  const moExtra = o.extrasMO.reduce((s,x) => s + num(x.monto), 0);
+  const moEsp = g('esp') * prMO('esp');
+  const moM2base = numIn(o.m2) * num(par.valorM2);
+  const totCentro = moCentros + moGlob + moExtra;
+  const totM2 = moM2base + moEsp + moGlob + moExtra;
+  const mo = o.modo === 'm2' ? totM2 : totCentro;
+
+  // Materiales sugeridos
+  const mpc = numIn(par.metrosPorCentro), me = numIn(par.metrosEspecial);
+  const ints = g('int1') + g('int2') + g('int3');
+  const am = {
+    cable15: Math.ceil((g('luz') + ints) * mpc * 3),
+    cable25: Math.ceil((g('enc10') + g('enc16') + g('encExt')) * mpc * 3),
+    cable4:  Math.ceil(cEsp * me * 3),
+    cable6:  Math.ceil(gq('acometida') * 3 + (gq('tierra') > 0 ? 10 : 0)),
+    tubo20:  Math.ceil((nCentros - g('esp')) * mpc + gq('canalExtra')),
+    tubo25:  Math.ceil(cEsp * me + gq('acometida')),
+    cajaChuqui: nCentros, cajaDeriv: div(nCentros, 4),
+    modInt1: g('int1'), modInt2: g('int2'), modInt3: g('int3'),
+    modEnc10: g('enc10'), modEnc16: g('enc16'), modEncIP: g('encExt'), modDatos: g('datos'),
+    placa: ints + g('enc10') + g('enc16') + g('datos'), plafon: g('luz'),
+    autom10: cAlum, autom16: cEnc + cE16, autom20: cEsp, dif,
+    general: circ ? 1 : 0, luzPiloto: circ ? 1 : 0,
+    tablero12: tabSize === 12 ? 1 : 0, tablero24: tabSize === 24 ? 1 : 0, tablero36: tabSize === 36 ? 1 : 0,
+    barraCooper: gq('tierra') > 0 ? 1 : 0, insumos: nCentros ? 1 : 0
+  };
+  const mats = P.mat.map(m => {
+    const ov = o.matOv[m.id]; const isOv = ov !== undefined && ov !== '';
+    const a = am[m.id] || 0; const cant = isOv ? numIn(ov) : a;
+    return {...m, auto:a, cant, isOv, precio:num(m.precio), monto: cant * num(m.precio)};
+  });
+  const extras = o.matExtra.map(x => ({...x, monto: numIn(x.cant) * num(x.precio)}));
+  const matCosto = mats.reduce((s,x) => s + x.monto, 0) + extras.reduce((s,x) => s + x.monto, 0);
+  const factor = 1 + numIn(o.margen) / 100;
+  const matVenta = o.matCliente ? 0 : Math.round(matCosto * factor);
+
+  // TE1 / empalme
+  const servs = P.serv.map(s => { const cant = numIn(o.serv[s.id]); return {...s, cant, precio:num(s.precio), monto: cant * num(s.precio)}; });
+  const sv = servs.reduce((s,x) => s + x.monto, 0);
+
+  const sub = mo + matVenta + sv;
+  const desc = num(o.descuento);
+  const neto = Math.max(0, sub - desc);
+  const iva = o.iva ? Math.round(neto * 0.19) : 0;
+  const total = Math.round(neto + iva);
+  const abono = Math.round(total * numIn(o.abonoPct) / 100);
+  const pagado = o.pagos.reduce((s,p) => s + num(p.monto), 0);
+  const utilidad = neto - (o.matCliente ? 0 : matCosto);
+  return {t, centros, nCentros, cAlum, cEnc, cE16, cEsp, circ, dif, modulos, tabSize, porRecinto, moCentros, glob, moGlob, moExtra, moEsp, moM2base, totCentro, totM2, mo, mats, extras, matCosto, factor, matVenta, servs, sv, sub, desc, neto, iva, total, abono, pagado, saldo: total - pagado, utilidad};
+}
+
+/* ===================== Obras ===================== */
+function nuevaObra(){
+  const y = new Date().getFullYear();
+  const max = S.obras.reduce((m,o) => { const p = String(o.numero || '').split('-'); return p[1] == y ? Math.max(m, parseInt(p[2]) || 0) : m; }, 0);
+  const par = S.precios.param;
+  const o = {
+    id: uid(), numero: `P-${y}-${String(max+1).padStart(3,'0')}`, fecha: hoy(),
+    cliente:'', telefono:'', direccion:'', comuna:'', tipo:'Casa completa', m2:'', estado:'Cotizado', notas:'',
+    recintos:[], global:{}, extrasMO:[], modo:'centro', matOv:{}, matExtra:[], matCliente:false, margen: par.margen,
+    serv:{}, descuento:'', iva:false, abonoPct: par.abonoPct, plazoDias: par.plazoDias, validezDias: par.validezDias,
+    detalleMat:false, pagos:[], precios: clone(S.precios), preciosFecha: hoy(), actualizado: Date.now()
+  };
+  S.obras.push(o); S.cur = o; guardarLocal(); marcar(o.id);
+  return o;
+}
+function guardarLocal(){ LS.set('obras', S.obras); LS.set('pend', S.pend); LS.set('pendDel', S.pendDel); }
+function marcar(id){ if(!S.pend.includes(id)) S.pend.push(id); LS.set('pend', S.pend); clearTimeout(S.tSync); S.tSync = setTimeout(syncNow, 4000); estado(); }
+function cambio(){ const o = S.cur; if(!o) return; o.actualizado = Date.now(); guardarLocal(); marcar(o.id); updateCalc(); }
+function fila(o){
+  const c = calc(o);
+  return {id:o.id, numero:o.numero, fecha:o.fecha, cliente:o.cliente, telefono:o.telefono, direccion:o.direccion, comuna:o.comuna, tipo:o.tipo, estado:o.estado,
+    total:c.total, pagado:c.pagado, saldo:c.saldo, actualizado:new Date(o.actualizado).toLocaleString('es-CL'), json: JSON.stringify(o)};
+}
+
+/* ===================== Google Sheets ===================== */
+async function apiPost(body){
+  const r = await fetch(S.cfg.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({...body, key:S.cfg.key})});
+  const j = await r.json(); if(!j.ok) throw new Error(j.error || 'error'); return j;
+}
+async function apiGet(){
+  const r = await fetch(S.cfg.url + '?action=load&key=' + encodeURIComponent(S.cfg.key));
+  const j = await r.json(); if(!j.ok) throw new Error(j.error || 'error'); return j;
+}
+async function syncNow(){
+  if(!S.cfg.url){ estado(); return; }
+  if(S.syncing) return;
+  S.syncing = true; estado();
+  try{
+    for(const id of [...S.pendDel]){ await apiPost({action:'deleteObra', id}); S.pendDel = S.pendDel.filter(x => x !== id); guardarLocal(); }
+    for(const id of [...S.pend]){
+      const o = S.obras.find(x => x.id === id);
+      const sello = o ? o.actualizado : null;
+      if(o) await apiPost({action:'saveObra', obra: fila(o)});
+      const ahora = S.obras.find(x => x.id === id);
+      if(!ahora || ahora.actualizado === sello){ S.pend = S.pend.filter(x => x !== id); guardarLocal(); }
+    }
+    S.err = false;
+  }catch(e){ S.err = true; }
+  S.syncing = false; estado();
+  if(S.pend.length && !S.err){ clearTimeout(S.tSync); S.tSync = setTimeout(syncNow, 3000); }
+}
+async function cargarNube(aviso){
+  if(!S.cfg.url){ if(aviso) toast('Falta la URL del script en Ajustes'); return; }
+  S.syncing = true; estado();
+  try{
+    const j = await apiGet();
+    S.sheetUrl = j.url || ''; LS.set('sheetUrl', S.sheetUrl);
+    if(j.mo && j.mo.length){
+      const pm = {}; (j.param || []).forEach(r => { if(r.clave) pm[r.clave] = num(r.valor); });
+      S.precios = {
+        mo: j.mo.filter(r => r.id).map(r => ({id:String(r.id), nombre:r.nombre, unidad:r.unidad, precio:num(r.precio), tipo: String(r.tipo).trim().toLowerCase() === 'centro' ? 'centro' : 'global'})),
+        mat: (j.mat || []).filter(r => r.id).map(r => ({id:String(r.id), nombre:r.nombre, unidad:r.unidad, precio:num(r.precio), link:r.link || ''})),
+        serv: (j.serv || []).filter(r => r.id).map(r => ({id:String(r.id), nombre:r.nombre, unidad:r.unidad || 'c/u', precio:num(r.precio)})),
+        param: {...DEF.param, ...pm}
+      };
+      S.preciosVacios = false; LS.set('precios', S.precios);
+    } else S.preciosVacios = true;
+    const remotas = (j.obras || []).filter(o => o && o.id).map(normObra);
+    const idsR = new Set(remotas.map(o => o.id));
+    const map = new Map();
+    S.obras.forEach(o => { map.set(o.id, o); if(!idsR.has(o.id) && !S.pend.includes(o.id)) S.pend.push(o.id); });   // nada local se pierde: lo que falte en la planilla se vuelve a subir
+    remotas.forEach(r => { const l = map.get(r.id); if(!l || (r.actualizado || 0) > (l.actualizado || 0)) map.set(r.id, r); });
+    S.obras = [...map.values()];
+    if(S.cur) S.cur = map.get(S.cur.id) || null;
+    guardarLocal(); S.err = false;
+    if(S.pend.length) setTimeout(syncNow, 500);
+    if(aviso) toast('Datos actualizados desde la planilla');
+  }catch(e){ S.err = true; toast('No se pudo leer la planilla: ' + e.message); }
+  S.syncing = false; estado(); render();
+}
+function estado(){
+  const el = $('#estado'); el.className = 'chip';
+  if(!S.cfg.url){ el.textContent = 'Solo en este teléfono'; return; }
+  if(S.syncing){ el.textContent = 'Sincronizando…'; return; }
+  const n = S.pend.length + S.pendDel.length;
+  if(S.err){ el.classList.add('err'); el.textContent = n ? `Sin conexión · ${n} pend.` : 'Sin conexión'; return; }
+  if(n){ el.classList.add('pend'); el.textContent = `${n} por subir`; return; }
+  el.classList.add('ok'); el.textContent = 'Planilla al día';
+}
+
+/* ===================== Vistas ===================== */
+function render(){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  $('#hTitulo').textContent = S.cfg.negocio || 'Eléctrico a domicilio';
+  const m = $('#main');
+  if(S.tab === 'obras') m.innerHTML = vObras();
+  else if(S.tab === 'editor'){ m.innerHTML = vEditor(); updateCalc(); }
+  else if(S.tab === 'precios') m.innerHTML = vPrecios();
+  else m.innerHTML = vAjustes();
+  estado();
+}
+
+function vObras(){
+  let porCobrar = 0, cotizado = 0, nCot = 0;
+  S.obras.forEach(o => { const c = calc(o);
+    if(['Aprobado','En ejecución','Terminado','TE1 ingresado'].includes(o.estado)) porCobrar += c.saldo;
+    if(o.estado === 'Cotizado'){ cotizado += c.total; nCot++; } });
+  return `
+  <div class="kpi"><div><span class="mut">Por cobrar</span><b>${fmt(porCobrar)}</b></div><div><span class="mut">Cotizado sin respuesta (${nCot})</span><b>${fmt(cotizado)}</b></div></div>
+  <button class="pri" style="width:100%;margin-bottom:12px;padding:12px" data-a="nueva">+ Nuevo presupuesto</button>
+  <input id="q" placeholder="Buscar cliente, dirección, comuna o N°" value="${esc(S.filtro.q)}">
+  <div class="chips">${['', ...ESTADOS].map(e => `<button data-a="filtro" data-e="${e}" class="${S.filtro.est === e ? 'on' : ''}">${e || 'Todas'}</button>`).join('')}</div>
+  <div id="lista">${vLista()}</div>`;
+}
+function vLista(){
+  const q = S.filtro.q.toLowerCase();
+  const l = S.obras
+    .filter(o => !S.filtro.est || o.estado === S.filtro.est)
+    .filter(o => !q || [o.cliente, o.direccion, o.comuna, o.numero, o.telefono].join(' ').toLowerCase().includes(q))
+    .sort((a,b) => (b.actualizado || 0) - (a.actualizado || 0));
+  if(!l.length) return `<p class="mut" style="text-align:center;margin-top:24px">${S.obras.length ? 'Nada con ese filtro.' : 'Aún no hay presupuestos. Crea el primero.'}</p>`;
+  return l.map(o => { const c = calc(o);
+    return `<div class="card obra" data-a="abrir" data-id="${o.id}">
+      <div><b>${esc(o.cliente || 'Sin nombre')}</b><br><span class="mut">${esc(o.numero)} · ${esc(o.tipo)}${o.comuna ? ' · ' + esc(o.comuna) : ''}</span><br>
+      <span class="badge" style="background:${EST_COLOR[o.estado] || '#e5e7eb'}">${esc(o.estado)}</span></div>
+      <div class="r"><b>${fmt(c.total)}</b><br><span class="mut">${c.pagado ? 'Saldo ' + fmt(c.saldo) : fFecha(o.fecha)}</span></div></div>`; }).join('');
+}
+
+function recHTML(r, i, centros){
+  const usados = centros.filter(c => numIn(r.c[c.id]) > 0).map(c => `${c.nombre} ×${numIn(r.c[c.id])}`).join(' · ');
+  return `<div class="rec">
+    <div class="rec-h"><input data-k="recintos.${i}.nombre" value="${esc(r.nombre)}" placeholder="Nombre del recinto"><b id="rs${i}"></b></div>
+    ${r.open ? `<div class="cgrid">${centros.map(c => { const v = numIn(r.c[c.id]); const k = `recintos.${i}.c.${c.id}`;
+      return `<div class="cnt ${v ? 'has' : ''}"><span>${esc(c.nombre)}</span><div class="ctl"><button data-a="inc" data-k="${k}" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" data-k="${k}" value="${v || ''}" placeholder="0"><button data-a="inc" data-k="${k}" data-d="1">+</button></div></div>`; }).join('')}</div>`
+      : `<div class="res">${esc(usados) || 'Sin centros'}</div>`}
+    <div class="btns"><button class="sm" data-a="togRec" data-i="${i}">${r.open ? 'Cerrar' : 'Editar'}</button><button class="sm" data-a="dupRec" data-i="${i}">Duplicar</button><button class="sm del" data-a="delRec" data-i="${i}">Eliminar</button></div>
+  </div>`;
+}
+
+function vEditor(){
+  const o = S.cur;
+  if(!o) return `<div class="card"><p>No hay presupuesto abierto.</p><button class="pri" data-a="nueva">+ Nuevo presupuesto</button></div>`;
+  const P = o.precios;
+  const centros = P.mo.filter(m => m.tipo === 'centro'), globales = P.mo.filter(m => m.tipo !== 'centro');
+  const opt = (arr, v) => arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const inp = (k, v, extra='') => `<input data-k="${k}" value="${esc(v)}" ${extra}>`;
+  const nI = 'type="number" inputmode="decimal"';
+  return `
+  <div class="card"><h2><span class="n">1</span> Cliente y obra <span class="mut" style="margin-left:auto">${esc(o.numero)}</span></h2>
+    <label>Cliente</label>${inp('cliente', o.cliente)}
+    <div class="row"><div><label>Teléfono</label>${inp('telefono', o.telefono, 'type="tel"')}</div><div><label>Comuna</label>${inp('comuna', o.comuna)}</div></div>
+    <label>Dirección</label>${inp('direccion', o.direccion)}
+    <div class="row"><div><label>Tipo de trabajo</label><select data-k="tipo">${opt(TIPOS, o.tipo)}</select></div><div><label>Superficie (m²)</label>${inp('m2', o.m2, nI)}</div></div>
+    <div class="row"><div><label>Fecha</label>${inp('fecha', o.fecha, 'type="date"')}</div><div><label>Estado</label><select data-k="estado">${opt(ESTADOS, o.estado)}</select></div></div>
+    <label>Notas para el cliente (salen en el PDF)</label><textarea data-k="notas">${esc(o.notas)}</textarea>
+  </div>
+
+  <div class="card"><h2><span class="n">2</span> Recintos y centros</h2>
+    <div class="chips">${Object.keys(PRESETS).map(n => `<button data-a="addRec" data-n="${n}">+ ${n}</button>`).join('')}<button data-a="addRec" data-n="">+ Otro</button></div>
+    ${o.recintos.map((r,i) => recHTML(r, i, centros)).join('') || '<p class="mut">Agrega los recintos. Cada uno parte con los centros típicos y los ajustas.</p>'}
+    <div id="totCentros" class="mut"></div>
+  </div>
+
+  <div class="card"><h2><span class="n">3</span> Tablero y trabajos generales</h2>
+    <div id="sug" class="sug"></div>
+    <table><thead><tr><th>Ítem</th><th class="r">Cant.</th><th class="r">Valor</th></tr></thead><tbody>
+    ${globales.map(gl => `<tr><td>${esc(gl.nombre)}<br><span class="mut">${fmt(gl.precio)} / ${esc(gl.unidad)}</span></td><td class="r"><input class="q" ${nI} id="gq_${gl.id}" data-k="global.${gl.id}" value="${esc(o.global[gl.id] ?? '')}"></td><td class="r" id="gm_${gl.id}"></td></tr>`).join('')}
+    </tbody></table>
+    <p class="mut">Casilla vacía = valor sugerido (en gris). Escribe 0 para no cobrarlo.</p>
+  </div>
+
+  <div class="card"><h2><span class="n">4</span> Mano de obra</h2>
+    <div class="modo">
+      <div data-a="modo" data-m="centro" class="${o.modo !== 'm2' ? 'on' : ''}">Por centro<b id="moC"></b><span class="mut">recintos + generales</span></div>
+      <div data-a="modo" data-m="m2" class="${o.modo === 'm2' ? 'on' : ''}">Por m²<b id="moM"></b><span class="mut" id="moMd"></span></div>
+    </div>
+    <p class="mut">Se cobra la opción marcada. La otra queda de referencia.</p>
+    <label>Ítems adicionales de mano de obra</label>
+    ${o.extrasMO.map((x,i) => `<div class="xrow"><input data-k="extrasMO.${i}.desc" placeholder="Descripción" value="${esc(x.desc)}"><input ${nI} data-k="extrasMO.${i}.monto" placeholder="$" value="${esc(x.monto)}"><button class="del sm" data-a="delX" data-l="extrasMO" data-i="${i}">✕</button></div>`).join('')}
+    <button class="sm" data-a="addX" data-l="extrasMO">+ Ítem</button>
+  </div>
+
+  <div class="card"><h2><span class="n">5</span> Materiales</h2>
+    <label class="ck"><input type="checkbox" data-k="matCliente" ${o.matCliente ? 'checked' : ''}> Los materiales los compra el cliente</label>
+    <div class="row"><div><label>Margen sobre costo (%)</label>${inp('margen', o.margen, nI)}</div><div><label>&nbsp;</label><button class="sm" data-a="verTodos" style="width:100%;padding:9px">${S.showAllMat ? 'Ver solo los usados' : 'Ver todos'}</button></div></div>
+    <table style="margin-top:8px"><thead><tr><th>Material</th><th class="r">Cant.</th><th class="r">Costo</th></tr></thead><tbody>
+    ${P.mat.map(m => `<tr id="mr_${m.id}"><td>${esc(m.nombre)}${m.link ? ` <a href="${esc(m.link)}" target="_blank" rel="noopener">🔗</a>` : ''}<br><span class="mut">${fmt(m.precio)} / ${esc(m.unidad)}</span></td><td class="r"><input class="q" ${nI} id="mq_${m.id}" data-k="matOv.${m.id}" value="${esc(o.matOv[m.id] ?? '')}"></td><td class="r" id="mm_${m.id}"></td></tr>`).join('')}
+    </tbody></table>
+    <label>Otros materiales (descripción · cant. · precio unit.)</label>
+    ${o.matExtra.map((x,i) => `<div class="xrow4"><input data-k="matExtra.${i}.desc" placeholder="Descripción" value="${esc(x.desc)}"><input ${nI} data-k="matExtra.${i}.cant" value="${esc(x.cant)}" placeholder="0"><input ${nI} data-k="matExtra.${i}.precio" value="${esc(x.precio)}" placeholder="$"><button class="del sm" data-a="delX" data-l="matExtra" data-i="${i}">✕</button></div>`).join('')}
+    <button class="sm" data-a="addX" data-l="matExtra">+ Material</button>
+    <div id="matTot" style="margin-top:10px"></div>
+    <div class="btns"><button data-a="lista">Copiar lista de compra</button><button data-a="matReset">Volver a lo sugerido</button></div>
+  </div>
+
+  <div class="card"><h2><span class="n">6</span> TE1 y empalme</h2>
+    <table><tbody>
+    ${P.serv.map(s => `<tr><td>${esc(s.nombre)}<br><span class="mut">${fmt(s.precio)}</span></td><td class="r"><input class="q" ${nI} data-k="serv.${s.id}" value="${esc(o.serv[s.id] ?? '')}" placeholder="0"></td><td class="r" id="sm_${s.id}"></td></tr>`).join('')}
+    </tbody></table>
+  </div>
+
+  <div class="card"><h2><span class="n">7</span> Total y condiciones</h2>
+    <div class="row"><div><label>Descuento ($)</label>${inp('descuento', o.descuento, nI)}</div><div><label>Abono inicial (%)</label>${inp('abonoPct', o.abonoPct, nI)}</div></div>
+    <div class="row"><div><label>Plazo (días hábiles)</label>${inp('plazoDias', o.plazoDias, nI)}</div><div><label>Validez (días)</label>${inp('validezDias', o.validezDias, nI)}</div></div>
+    <label class="ck"><input type="checkbox" data-k="iva" ${o.iva ? 'checked' : ''}> Agregar IVA (19 %)</label>
+    <label class="ck"><input type="checkbox" data-k="detalleMat" ${o.detalleMat ? 'checked' : ''}> Detallar materiales en el PDF</label>
+    <div id="totales"></div>
+    <div class="btns"><button class="pri" data-a="guardar">Guardar</button><button class="dark" data-a="pdf">PDF</button><button data-a="wsp">WhatsApp</button></div>
+  </div>
+
+  <div class="card"><h2><span class="n">8</span> Pagos recibidos</h2>
+    ${o.pagos.map((p,i) => `<div class="prow"><input type="date" data-k="pagos.${i}.fecha" value="${esc(p.fecha)}"><input data-k="pagos.${i}.nota" placeholder="Abono / saldo / transferencia" value="${esc(p.nota)}"><input ${nI} data-k="pagos.${i}.monto" placeholder="$" value="${esc(p.monto)}"><button class="del sm" data-a="delX" data-l="pagos" data-i="${i}">✕</button></div>`).join('')}
+    <button class="sm" data-a="addX" data-l="pagos">+ Pago</button>
+    <div id="pagosTot" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div class="btns" style="margin-top:0"><button data-a="dup">Duplicar presupuesto</button><button data-a="precioAct">Usar precios actuales</button><button class="del" data-a="borrar">Eliminar</button></div>
+    <p class="mut">Este presupuesto usa los precios del ${fFecha(o.preciosFecha)}. Si cambias precios en la planilla, los presupuestos anteriores no se mueven.</p>
+  </div>`;
+}
+
+function updateCalc(){
+  const o = S.cur; if(!o || S.tab !== 'editor') return;
+  const c = calc(o);
+  c.porRecinto.forEach((r,i) => setT('rs'+i, fmt(r.monto)));
+  setT('totCentros', c.nCentros ? `${c.nCentros} centros en total · mano de obra recintos ${fmt(c.moCentros)}` : '');
+  setH('sug', c.circ
+    ? `Sugerido: <b>${c.circ} circuitos</b> (${c.cAlum} alumbrado, ${c.cEnc} enchufes 10 A, ${c.cE16} enchufes 16 A, ${c.cEsp} especiales) · <b>${c.dif} diferencial${c.dif > 1 ? 'es' : ''}</b> · tablero de <b>${c.tabSize} módulos</b> (${c.modulos} usados). Revísalo contra el RIC antes de cerrar.`
+    : 'Agrega centros en los recintos y aquí aparece la sugerencia de circuitos y tablero.');
+  c.glob.forEach(gl => { const q = document.getElementById('gq_'+gl.id); if(q) q.placeholder = String(gl.auto); setT('gm_'+gl.id, gl.monto ? fmt(gl.monto) : '—'); });
+  setT('moC', fmt(c.totCentro));
+  setT('moM', fmt(c.totM2));
+  setT('moMd', numIn(o.m2) ? `${numIn(o.m2)} m² × ${fmt(o.precios.param.valorM2)} + especiales y generales` : 'ingresa los m² arriba');
+  c.mats.forEach(m => {
+    const row = document.getElementById('mr_'+m.id); if(!row) return;
+    row.style.display = (S.showAllMat || m.cant > 0 || m.isOv) ? '' : 'none';
+    const q = document.getElementById('mq_'+m.id); if(q) q.placeholder = String(m.auto);
+    setT('mm_'+m.id, m.cant ? fmt(m.monto) : '—');
+  });
+  setH('matTot', `<div class="tot"><span>Costo materiales</span><b>${fmt(c.matCosto)}</b></div>` +
+    (o.matCliente ? `<div class="tot int"><span>No se cobran (los compra el cliente)</span><span></span></div>`
+                  : `<div class="tot"><span>Precio al cliente (+${numIn(o.margen)} %)</span><b>${fmt(c.matVenta)}</b></div>`));
+  c.servs.forEach(s => setT('sm_'+s.id, s.monto ? fmt(s.monto) : ''));
+  const L = (a, b, cls='') => `<div class="tot ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  setH('totales',
+    L(`Mano de obra (${o.modo === 'm2' ? 'por m²' : 'por centro'})`, fmt(c.mo)) +
+    L(o.matCliente ? 'Materiales (cliente)' : 'Materiales', o.matCliente ? '—' : fmt(c.matVenta)) +
+    (c.sv ? L('TE1 y empalme', fmt(c.sv)) : '') +
+    (c.desc ? L('Descuento', '−' + fmt(c.desc)) : '') +
+    (o.iva ? L('Neto', fmt(c.neto)) + L('IVA 19 %', fmt(c.iva)) : '') +
+    L('Total', fmt(c.total), 'big') +
+    L(`Abono inicial (${numIn(o.abonoPct)} %)`, fmt(c.abono)) +
+    L('Tu utilidad estimada (sin materiales)', fmt(c.utilidad), 'int'));
+  setH('pagosTot', L('Pagado', fmt(c.pagado)) + L('Saldo', fmt(c.saldo), 'big'));
+}
+
+function vPrecios(){
+  const P = S.precios;
+  const fila = (path, m, extra='') => `<tr><td>${esc(m.nombre)}<br><span class="mut">${extra}${esc(m.unidad || '')}</span></td><td class="r"><input class="q" style="width:100px" type="number" inputmode="decimal" data-p="${path}" value="${num(m.precio)}"></td></tr>`;
+  return `
+  ${S.preciosVacios ? '<div class="banner">La planilla está sin precios. Toca <b>Guardar en planilla</b> para subir estos valores y después los ajustas allá.</div>' : ''}
+  <div class="card"><h2>Mano de obra</h2><table>${P.mo.map((m,i) => fila(`mo.${i}.precio`, m, m.tipo === 'centro' ? 'centro · ' : 'general · ')).join('')}</table></div>
+  <div class="card"><h2>Materiales (costo)</h2><table>${P.mat.map((m,i) => fila(`mat.${i}.precio`, m)).join('')}</table>
+    <p class="mut">Los links de compra y los materiales nuevos se agregan en la planilla (hoja Materiales).</p></div>
+  <div class="card"><h2>TE1 y empalme</h2><table>${P.serv.map((m,i) => fila(`serv.${i}.precio`, m)).join('')}</table></div>
+  <div class="card"><h2>Parámetros</h2><table>${Object.keys(PARAM_DESC).map(k => `<tr><td>${PARAM_DESC[k]}</td><td class="r"><input class="q" style="width:100px" type="number" inputmode="decimal" data-p="param.${k}" value="${esc(P.param[k])}"></td></tr>`).join('')}</table></div>
+  <div class="card">
+    <div class="btns" style="margin-top:0"><button class="pri" data-a="savePrices">Guardar en planilla</button>${S.sheetUrl ? `<a class="btnlink" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Abrir planilla</a>` : ''}<button data-a="resetPrices">Restaurar valores de ejemplo</button></div>
+    <p class="mut">Los valores que trae la app son de ejemplo: ajústalos a lo que cobras tú. Los presupuestos nuevos toman estos precios; los anteriores mantienen los suyos.</p>
+  </div>`;
+}
+
+function vAjustes(){
+  const c = S.cfg;
+  const f = (k, l, t='text') => `<label>${l}</label><input type="${t}" data-c="${k}" value="${esc(c[k])}">`;
+  return `
+  <div class="card"><h2>Conexión con Google Sheets</h2>
+    ${f('url', 'URL de la aplicación web (Apps Script)', 'url')}
+    ${f('key', 'Clave (la misma del script)', 'password')}
+    <div class="btns"><button class="pri" data-a="probar">Conectar y cargar</button></div>
+    <p class="mut">Sin URL la app funciona igual, pero los datos quedan solo en este teléfono.</p>
+  </div>
+  <div class="card"><h2>Datos que salen en el presupuesto</h2>
+    ${f('negocio', 'Nombre del servicio')}${f('nombre', 'Tu nombre')}${f('cargo', 'Título')}
+    ${f('telefono', 'Teléfono', 'tel')}${f('email', 'Correo', 'email')}${f('rut', 'RUT (opcional)')}
+  </div>
+  <div class="card"><h2>Respaldo</h2>
+    <div class="btns" style="margin-top:0"><button data-a="exportar">Descargar respaldo</button><button data-a="importar">Cargar respaldo</button></div>
+  </div>`;
+}
+
+/* ===================== PDF ===================== */
+function vPrint(o){
+  const c = calc(o), cf = S.cfg, par = o.precios.param;
+  const tr = (a, b) => `<tr><td>${a}</td><td style="text-align:right;white-space:nowrap">${b}</td></tr>`;
+  let mo = '';
+  if(o.modo === 'm2'){
+    mo += tr(`Instalación eléctrica interior<br><small>${numIn(o.m2)} m² construidos</small>`, fmt(c.moM2base));
+    if(c.moEsp) mo += tr(`Centros especiales (horno, encimera, termo) ×${c.t.esp}`, fmt(c.moEsp));
+  } else {
+    o.recintos.forEach((r,i) => {
+      if(!c.porRecinto[i].monto) return;
+      const det = c.centros.filter(k => numIn(r.c[k.id]) > 0).map(k => `${k.nombre} ×${numIn(r.c[k.id])}`).join(', ');
+      mo += tr(`<b>${esc(r.nombre)}</b><br><small>${esc(det)}</small>`, fmt(c.porRecinto[i].monto));
+    });
+  }
+  c.glob.filter(x => x.monto > 0).forEach(x => mo += tr(`${esc(x.nombre)} <small>(${x.cant} ${esc(x.unidad)})</small>`, fmt(x.monto)));
+  o.extrasMO.filter(x => num(x.monto)).forEach(x => mo += tr(esc(x.desc || 'Trabajo adicional'), fmt(num(x.monto))));
+
+  let mat = '';
+  if(o.matCliente) mat = tr('Materiales por cuenta del cliente (se entrega lista de compra)', '—');
+  else if(o.detalleMat){
+    c.mats.filter(m => m.cant > 0).forEach(m => mat += tr(`${esc(m.nombre)} <small>(${m.cant} ${esc(m.unidad)})</small>`, fmt(m.monto * c.factor)));
+    c.extras.filter(m => m.monto > 0).forEach(m => mat += tr(`${esc(m.desc)} <small>(${numIn(m.cant)})</small>`, fmt(m.monto * c.factor)));
+  } else if(c.matVenta) mat = tr('Materiales, canalización y protecciones del tablero', fmt(c.matVenta));
+
+  const sv = c.servs.filter(s => s.monto > 0).map(s => tr(`${esc(s.nombre)}${s.cant > 1 ? ` ×${s.cant}` : ''}`, fmt(s.monto))).join('');
+  const venc = (() => { const d = new Date(o.fecha + 'T12:00:00'); d.setDate(d.getDate() + numIn(o.validezDias)); return d.toLocaleDateString('es-CL'); })();
+  const bolt = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
+  return `
+  <div class="ph">
+    <div><h1>${bolt}${esc(cf.negocio)}</h1><div>${esc(cf.nombre)} · ${esc(cf.cargo)}</div><div>${esc(cf.telefono)}${cf.email ? ' · ' + esc(cf.email) : ''}${cf.rut ? ' · RUT ' + esc(cf.rut) : ''}</div></div>
+    <div class="meta"><b style="font-size:13pt">PRESUPUESTO</b><br>N° ${esc(o.numero)}<br>Fecha: ${fFecha(o.fecha)}<br>Válido hasta: ${venc}</div>
+  </div>
+  <div class="cli">
+    <div><b>Cliente:</b> ${esc(o.cliente)}</div><div><b>Teléfono:</b> ${esc(o.telefono)}</div>
+    <div><b>Dirección:</b> ${esc(o.direccion)}</div><div><b>Comuna:</b> ${esc(o.comuna)}</div>
+    <div><b>Trabajo:</b> ${esc(o.tipo)}</div><div>${numIn(o.m2) ? `<b>Superficie:</b> ${numIn(o.m2)} m²` : ''}</div>
+  </div>
+  ${mo ? `<h3>Mano de obra</h3><table>${mo}</table>` : ''}
+  ${mat ? `<h3>Materiales</h3><table>${mat}</table>` : ''}
+  ${sv ? `<h3>Trámites</h3><table>${sv}</table>` : ''}
+  <table class="tt">
+    ${tr('Mano de obra', fmt(c.mo))}
+    ${!o.matCliente && c.matVenta ? tr('Materiales', fmt(c.matVenta)) : ''}
+    ${c.sv ? tr('Trámites', fmt(c.sv)) : ''}
+    ${c.desc ? tr('Descuento', '−' + fmt(c.desc)) : ''}
+    ${o.iva ? tr('Neto', fmt(c.neto)) + tr('IVA 19 %', fmt(c.iva)) : ''}
+    <tr class="big"><td>TOTAL</td><td style="text-align:right">${fmt(c.total)}</td></tr>
+  </table>
+  <div style="break-inside:avoid">
+  <h3>Condiciones</h3>
+  <ul>
+    <li>Forma de pago: ${numIn(o.abonoPct) ? `${numIn(o.abonoPct)} % al inicio (${fmt(c.abono)}) y el saldo al terminar el trabajo.` : 'al terminar el trabajo.'}</li>
+    <li>Plazo estimado de ejecución: ${numIn(o.plazoDias)} días hábiles desde la confirmación.</li>
+    <li>Garantía de ${numIn(par.garantiaMeses)} meses sobre la mano de obra.</li>
+    <li>La instalación se ejecuta según la normativa eléctrica vigente (SEC).</li>
+    <li>Trabajos no indicados en este presupuesto se cotizan aparte.</li>
+    ${o.notas ? `<li>${esc(o.notas).replace(/\n/g, '<br>')}</li>` : ''}
+  </ul>
+  <div class="firma">${esc(cf.nombre)}<br>${esc(cf.cargo)}</div>
+  </div>`;
+}
+
+/* ===================== Acciones ===================== */
+function copiar(txt){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => copiarViejo(txt));
+  copiarViejo(txt);
+}
+function copiarViejo(txt){ const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); toast('Copiado'); }catch(e){} t.remove(); }
+function telWsp(t){ let p = String(t || '').replace(/\D/g, ''); if(p.length === 9) p = '56' + p; else if(p.length === 8) p = '569' + p; return p; }
+function nombreRec(n){ if(!n) return 'Recinto'; const ex = S.cur.recintos.filter(r => r.nombre === n || r.nombre.startsWith(n + ' ')).length; return ex ? `${n} ${ex + 1}` : n; }
+
+const ACC = {
+  nueva(){ nuevaObra(); S.tab = 'editor'; render(); window.scrollTo(0,0); },
+  abrir(b){ S.cur = S.obras.find(o => o.id === b.dataset.id); S.tab = 'editor'; render(); window.scrollTo(0,0); },
+  filtro(b){ S.filtro.est = b.dataset.e; render(); },
+  sync(){ syncNow().then(() => cargarNube(true)); },
+  addRec(b){ const n = b.dataset.n; S.cur.recintos.forEach(r => r.open = false); S.cur.recintos.push({nombre: nombreRec(n), c: {...(PRESETS[n] || {})}, open: true}); render(); cambio(); },
+  delRec(b){ const i = +b.dataset.i; if(!confirm(`¿Eliminar "${S.cur.recintos[i].nombre}"?`)) return; S.cur.recintos.splice(i, 1); render(); cambio(); },
+  dupRec(b){ const r = clone(S.cur.recintos[+b.dataset.i]); r.nombre = nombreRec(r.nombre.replace(/ \d+$/, '')); S.cur.recintos.forEach(x => x.open = false); r.open = true; S.cur.recintos.push(r); render(); cambio(); },
+  togRec(b){ const r = S.cur.recintos[+b.dataset.i]; r.open = !r.open; render(); },
+  inc(b){ const inp = b.parentElement.querySelector('input'); const v = Math.max(0, numIn(inp.value) + (+b.dataset.d)); inp.value = v || ''; setPath(S.cur, b.dataset.k, v); b.closest('.cnt').classList.toggle('has', v > 0); cambio(); },
+  modo(b){ S.cur.modo = b.dataset.m; document.querySelectorAll('.modo div').forEach(d => d.classList.toggle('on', d.dataset.m === S.cur.modo)); cambio(); },
+  addX(b){ const l = b.dataset.l; const nuevo = {extrasMO:{desc:'', monto:''}, matExtra:{desc:'', cant:'', precio:''}, pagos:{fecha:hoy(), nota:'', monto:''}}[l]; S.cur[l].push(nuevo); render(); cambio(); },
+  delX(b){ S.cur[b.dataset.l].splice(+b.dataset.i, 1); render(); cambio(); },
+  verTodos(){ S.showAllMat = !S.showAllMat; render(); },
+  matReset(){ if(!confirm('¿Borrar las cantidades que cambiaste a mano y volver a las sugeridas?')) return; S.cur.matOv = {}; render(); cambio(); },
+  lista(){ const c = calc(S.cur); const l = c.mats.filter(m => m.cant > 0).map(m => `- ${m.cant} ${m.unidad} ${m.nombre}`).concat(c.extras.filter(x => numIn(x.cant)).map(x => `- ${numIn(x.cant)} ${x.desc}`));
+    const txt = `Materiales ${S.cur.numero} · ${S.cur.cliente || ''}\n` + l.join('\n');
+    if(navigator.share) navigator.share({text: txt}).catch(() => copiar(txt)); else copiar(txt); },
+  guardar(){ cambio(); if(S.cfg.url){ clearTimeout(S.tSync); syncNow().then(() => toast(S.err ? 'Guardado en el teléfono (sin conexión)' : 'Guardado en la planilla')); } else toast('Guardado en el teléfono'); },
+  pdf(){ $('#print').innerHTML = vPrint(S.cur); const t = document.title; document.title = `Presupuesto ${S.cur.numero} ${S.cur.cliente || ''}`.trim(); setTimeout(() => { window.print(); document.title = t; }, 60); },
+  wsp(){ const o = S.cur, c = calc(o);
+    const l = [`Hola${o.cliente ? ' ' + o.cliente.trim().split(' ')[0] : ''}, te envío el presupuesto ${o.numero} (${o.tipo.toLowerCase()}${o.direccion ? ', ' + o.direccion : ''}).`, '', `Mano de obra: ${fmt(c.mo)}`];
+    if(o.matCliente) l.push('Materiales: los compra el cliente (te paso la lista)'); else if(c.matVenta) l.push(`Materiales: ${fmt(c.matVenta)}`);
+    if(c.sv) l.push(`Trámites: ${fmt(c.sv)}`);
+    if(c.desc) l.push(`Descuento: −${fmt(c.desc)}`);
+    l.push(`*Total: ${fmt(c.total)}*${o.iva ? ' (IVA incluido)' : ''}`, '');
+    if(numIn(o.abonoPct)) l.push(`Para partir se pide un abono de ${fmt(c.abono)} y el saldo al terminar.`);
+    l.push(`El trabajo toma unos ${numIn(o.plazoDias)} días hábiles. Cualquier duda me avisas.`, '', S.cfg.nombre);
+    const p = telWsp(o.telefono);
+    window.open(`https://wa.me/${p}?text=${encodeURIComponent(l.join('\n'))}`, '_blank'); },
+  dup(){ const base = clone(S.cur); const n = nuevaObra();
+    Object.assign(n, {...base, id:n.id, numero:n.numero, fecha:n.fecha, estado:'Cotizado', pagos:[], actualizado:Date.now()});
+    guardarLocal(); render(); window.scrollTo(0,0); toast('Copia creada: ' + n.numero); },
+  precioAct(){ if(!confirm('¿Recalcular este presupuesto con los precios actuales?')) return; S.cur.precios = clone(S.precios); S.cur.preciosFecha = hoy(); render(); cambio(); toast('Precios actualizados'); },
+  borrar(){ const o = S.cur; if(!confirm(`¿Eliminar el presupuesto ${o.numero} de ${o.cliente || 'sin nombre'}? No se puede deshacer.`)) return;
+    S.obras = S.obras.filter(x => x.id !== o.id); S.pend = S.pend.filter(x => x !== o.id); if(S.cfg.url) S.pendDel.push(o.id);
+    S.cur = null; guardarLocal(); S.tab = 'obras'; render(); syncNow(); },
+  async savePrices(){
+    if(!S.cfg.url){ LS.set('precios', S.precios); toast('Guardado en el teléfono (falta conectar la planilla)'); return; }
+    try{ const P = S.precios; await apiPost({action:'savePrices', mo:P.mo, mat:P.mat, serv:P.serv, param:Object.keys(P.param).map(k => ({clave:k, valor:P.param[k], descripcion:PARAM_DESC[k] || ''}))});
+      S.preciosVacios = false; toast('Precios guardados en la planilla'); render(); }catch(e){ toast('No se pudo guardar: ' + e.message); } },
+  resetPrices(){ if(!confirm('¿Volver a los valores de ejemplo? Pierdes los cambios que no estén en la planilla.')) return; S.precios = clone(DEF); LS.set('precios', S.precios); render(); },
+  probar(){ syncNow().then(() => cargarNube(true)); },
+  exportar(){ const data = {fecha: new Date().toISOString(), cfg: {...S.cfg, key:''}, precios: S.precios, obras: S.obras};
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:'application/json'})); a.download = `respaldo-electrico-${hoy()}.json`; a.click(); },
+  importar(){ $('#fileImp').click(); }
+};
+
+/* ===================== Eventos ===================== */
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.tab = b.dataset.tab; render(); window.scrollTo(0,0); });
+document.body.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if(!el || el.tagName === 'INPUT') return; const f = ACC[el.dataset.a]; if(f){ e.preventDefault(); f(el); } });
+$('#main').addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.k && S.cur){
+    const v = el.type === 'checkbox' ? el.checked : el.value;
+    setPath(S.cur, el.dataset.k, v);
+    const cnt = el.closest('.cnt'); if(cnt) cnt.classList.toggle('has', numIn(v) > 0);
+    cambio();
+  } else if(el.dataset.p){
+    setPath(S.precios, el.dataset.p, el.value === '' ? 0 : numIn(el.value)); LS.set('precios', S.precios);
+  } else if(el.dataset.c){
+    S.cfg[el.dataset.c] = el.value.trim(); LS.set('cfg', S.cfg);
+    if(el.dataset.c === 'negocio') $('#hTitulo').textContent = el.value || 'Eléctrico a domicilio';
+    if(el.dataset.c === 'url') estado();
+  } else if(el.id === 'q'){ S.filtro.q = el.value; $('#lista').innerHTML = vLista(); }
+});
+$('#fileImp').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try{ const d = JSON.parse(rd.result);
+      if(!confirm(`El respaldo trae ${(d.obras || []).length} presupuestos. ¿Reemplazar lo que hay en el teléfono?`)) return;
+      if(d.precios) { S.precios = d.precios; LS.set('precios', S.precios); }
+      if(d.obras) { S.obras = d.obras.map(normObra); S.pend = S.obras.map(o => o.id); }
+      if(d.cfg) { S.cfg = {...S.cfg, ...d.cfg, key: S.cfg.key, url: S.cfg.url || d.cfg.url}; LS.set('cfg', S.cfg); }
+      guardarLocal(); render(); syncNow(); toast('Respaldo cargado');
+    }catch(err){ toast('Archivo no válido'); } };
+  rd.readAsText(f); e.target.value = '';
+});
+
+render();
+if(S.cfg.url) syncNow().then(() => cargarNube(false));
+</script>
+</body>
