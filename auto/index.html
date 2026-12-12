@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Auto</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1d2330;--mut:#6b7385;--pri:#1f5fbf;--ok:#1f8a4c;--warn:#c98a00;--bad:#c23b32;--bd:#dfe2e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+header{background:var(--pri);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header select{margin-top:6px;width:100%;padding:6px;border-radius:6px;border:0;font-size:14px}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:76px;z-index:4;overflow-x:auto}
+nav button{flex:1;padding:11px 6px;border:0;background:none;font-size:14px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:600}
+main{padding:12px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:15px}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;color:#fff;font-weight:600}
+.t-ok{background:var(--ok)}.t-pronto{background:var(--warn)}.t-vencido{background:var(--bad)}.t-sin{background:#7a8194}
+.t-Confirmado,.t-Instalado,.t-Instalada{background:var(--ok)}.t-Por{background:var(--warn)}.t-No{background:var(--bad)}
+button.b{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px}
+button.s{background:#fff;color:var(--pri);border:1px solid var(--pri);border-radius:8px;padding:7px 12px;font-size:13px}
+button.d{background:#fff;color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:7px 12px;font-size:13px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:7px;font-size:15px;font-family:inherit}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.big{font-size:26px;font-weight:700}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px}
+.kv div:nth-child(odd){color:var(--mut)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#modal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:8px;font-size:14px;display:none;z-index:20}
+img.boleta{max-width:100%;border-radius:8px;margin-top:6px;border:1px solid var(--bd)}
+.right{margin-left:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 Mi Auto — mantenciones</h1>
+  <select id="selVeh" onchange="cfg.veh=this.value;guardarCfg();render()"></select>
+</header>
+<nav id="tabs">
+  <button data-t="resumen" class="on">Resumen</button>
+  <button data-t="historial">Historial</button>
+  <button data-t="repuestos">Repuestos</button>
+  <button data-t="ficha">Ficha</button>
+  <button data-t="ajustes">Ajustes</button>
+</nav>
+<main id="main"></main>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ===== Config y datos ===== */
+const LS_DATA = 'miauto_data', LS_CFG = 'miauto_cfg';
+const SHEETS = ['Vehiculos','Repuestos','Mantenciones','Planes'];
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ toast('No se pudo guardar en el teléfono'); return false; } }
+let cfg = JSON.parse(lsGet(LS_CFG) || '{}');            // {url, key, veh}
+let DB = vacio();
+let tab = 'resumen';
+
+function vacio(){ return {Vehiculos:[],Repuestos:[],Mantenciones:[],Planes:[]}; }
+function guardarCfg(){ lsSet(LS_CFG, JSON.stringify(cfg)); }
+function remoto(){ return !!(cfg.url && cfg.key); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function hoy(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function n(x){ return Number(String(x ?? '').replace(/\./g,'').replace(',','.')) || 0; }
+function km(x){ return x ? n(x).toLocaleString('es-CL') + ' km' : '—'; }
+function toast(t){ const e = document.getElementById('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2600); }
+
+async function api(action, payload = {}){
+  const r = await fetch(cfg.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({key: cfg.key, action, ...payload})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Error del servidor');
+  return j;
+}
+
+async function cargar(){
+  try {
+    if (remoto()) { DB = (await api('getAll')).data; }
+    else { DB = JSON.parse(lsGet(LS_DATA) || 'null') || vacio(); }
+  } catch(e) { toast('Error al cargar: ' + e.message); }
+  SHEETS.forEach(s => DB[s] = DB[s] || []);
+  if (!DB.Vehiculos.length) { tab = 'ajustes'; }
+  render();
+}
+
+async function upsert(sheet, row){
+  if (!row.id) row.id = uid();
+  if (remoto()) await api('upsert', {sheet, row});
+  const arr = DB[sheet], i = arr.findIndex(x => x.id === row.id);
+  if (i >= 0) arr[i] = row; else arr.push(row);
+  if (!remoto()) lsSet(LS_DATA, JSON.stringify(DB));
+}
+async function borrar(sheet, id){
+  if (!confirm('¿Borrar este registro?')) return;
+  try {
+    if (remoto()) await api('remove', {sheet, id});
+    DB[sheet] = DB[sheet].filter(x => x.id !== id);
+    if (!remoto()) lsSet(LS_DATA, JSON.stringify(DB));
+    cerrar(); render(); toast('Borrado');
+  } catch(e) { toast('Error: ' + e.message); }
+}
+
+/* ===== Lógica de avisos ===== */
+function veh(){ return DB.Vehiculos.find(v => v.id === cfg.veh) || DB.Vehiculos[0]; }
+function de(sheet, v){ return DB[sheet].filter(x => x.vehiculo_id === v.id); }
+
+function estadoPlan(p, v){
+  const ms = de('Mantenciones', v).filter(m => m.tipo === p.tipo)
+    .sort((a,b) => (b.fecha||'').localeCompare(a.fecha||'') || n(b.km) - n(a.km));
+  const ult = ms[0];
+  if (!ult) return {estado:'sin'};
+  const r = {estado:'ok', ult, proxKm:null, proxFecha:null, faltaKm:null, faltaDias:null};
+  if (n(p.cada_km) && n(ult.km)) { r.proxKm = n(ult.km) + n(p.cada_km); r.faltaKm = r.proxKm - n(v.km_actual); }
+  if (n(p.cada_meses) && ult.fecha) {
+    const d = new Date(ult.fecha + 'T12:00:00'); d.setMonth(d.getMonth() + n(p.cada_meses));
+    r.proxFecha = d.toISOString().slice(0,10); r.faltaDias = Math.round((d - new Date()) / 864e5);
+  }
+  if ((r.faltaKm !== null && r.faltaKm <= 0) || (r.faltaDias !== null && r.faltaDias <= 0)) r.estado = 'vencido';
+  else if ((r.faltaKm !== null && r.faltaKm <= 1000) || (r.faltaDias !== null && r.faltaDias <= 30)) r.estado = 'pronto';
+  return r;
+}
+const TXT = {ok:'Al día', pronto:'Pronto', vencido:'Toca ahora', sin:'Sin registro'};
+
+/* ===== Pantallas ===== */
+function render(){
+  const sel = document.getElementById('selVeh');
+  sel.innerHTML = DB.Vehiculos.map(v => `<option value="${v.id}">${esc(v.nombre || v.modelo)}</option>`).join('');
+  const v = veh(); if (v) { sel.value = v.id; cfg.veh = v.id; }
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  const m = document.getElementById('main');
+  if (!v && tab !== 'ajustes') { m.innerHTML = `<div class="card">No hay vehículos. Ve a <b>Ajustes</b> para cargar los datos iniciales.</div>`; return; }
+  m.innerHTML = ({resumen, historial, repuestos, ficha, ajustes})[tab](v);
+}
+
+function resumen(v){
+  const planes = de('Planes', v).map(p => ({p, e: estadoPlan(p, v)}));
+  const orden = {vencido:0, sin:1, pronto:2, ok:3};
+  planes.sort((a,b) => orden[a.e.estado] - orden[b.e.estado]);
+  return `
+  <div class="card">
+    <div class="mut">Kilometraje actual</div>
+    <div class="row"><span class="big">${km(v.km_actual)}</span>
+      <button class="s right" onclick="formKm()">Actualizar</button></div>
+    <div class="mut">Registrado el ${esc(v.km_fecha || '—')}</div>
+  </div>
+  <h3 style="margin:14px 4px 8px">Próximas mantenciones</h3>
+  ${planes.map(({p,e}) => `
+    <div class="card">
+      <div class="row"><b>${esc(p.tipo)}</b><span class="tag t-${e.estado} right">${TXT[e.estado]}</span></div>
+      <div class="mut">Cada ${n(p.cada_km) ? km(p.cada_km) : ''}${n(p.cada_km) && n(p.cada_meses) ? ' o ' : ''}${n(p.cada_meses) ? p.cada_meses + ' meses' : ''}</div>
+      ${e.ult ? `<div style="margin-top:4px">Último: ${esc(e.ult.fecha || '—')} · ${km(e.ult.km)}</div>
+        <div>Próximo: ${e.proxKm ? km(e.proxKm) : ''}${e.proxKm && e.proxFecha ? ' o ' : ''}${e.proxFecha || ''}
+        ${e.faltaKm !== null ? ` · <b>${e.faltaKm > 0 ? 'faltan ' + e.faltaKm.toLocaleString('es-CL') + ' km' : 'pasado por ' + (-e.faltaKm).toLocaleString('es-CL') + ' km'}</b>` : ''}</div>`
+      : `<div style="margin-top:4px">No hay registro de este trabajo.</div>`}
+      ${p.notas ? `<div class="mut">${esc(p.notas)}</div>` : ''}
+    </div>`).join('')}`;
+}
+
+function historial(v){
+  const ms = de('Mantenciones', v).sort((a,b) => (b.fecha||'').localeCompare(a.fecha||'') || n(b.km) - n(a.km));
+  return `<div class="row" style="margin-bottom:10px"><button class="b" onclick="formMant()">+ Registrar mantención</button></div>
+  ${ms.map(m => `<div class="card" onclick="formMant('${m.id}')">
+      <div class="row"><b>${esc(m.tipo)}</b><span class="mut right">${esc(m.fecha || '')}</span></div>
+      <div>${km(m.km)}${m.costo ? ' · $' + n(m.costo).toLocaleString('es-CL') : ''}${m.lugar ? ' · ' + esc(m.lugar) : ''}</div>
+      ${m.detalle ? `<div>${esc(m.detalle)}</div>` : ''}
+      ${m.repuestos ? `<div class="mut">Repuestos: ${esc(m.repuestos)}</div>` : ''}
+      ${m.notas ? `<div class="mut">${esc(m.notas)}</div>` : ''}
+      ${m.foto_url ? `<div class="mut">📎 Boleta adjunta</div>` : ''}
+    </div>`).join('') || '<div class="card">Sin registros.</div>'}`;
+}
+
+function repuestos(v){
+  const rs = de('Repuestos', v);
+  const cats = [...new Set(rs.map(r => r.categoria || 'Otros'))];
+  return `<div class="row" style="margin-bottom:10px"><button class="b" onclick="formRep()">+ Agregar repuesto</button></div>
+  ${cats.map(c => `<h3 style="margin:14px 4px 8px">${esc(c)}</h3>` + rs.filter(r => (r.categoria || 'Otros') === c).map(r => `
+    <div class="card" onclick="formRep('${r.id}')">
+      <div class="row"><b>${esc(r.item)}</b><span class="tag t-${esc((r.estado||'').split(' ')[0])} right">${esc(r.estado || '')}</span></div>
+      <div>${esc(r.marca)} ${r.numero ? '<b>' + esc(r.numero) + '</b>' : ''}${r.cantidad ? ' · ' + esc(r.cantidad) : ''}</div>
+      ${r.equivalentes ? `<div class="mut">Equivalentes: ${esc(r.equivalentes)}</div>` : ''}
+      ${r.notas ? `<div class="mut">${esc(r.notas)}</div>` : ''}
+    </div>`).join('')).join('') || '<div class="card">Sin repuestos.</div>'}`;
+}
+
+function ficha(v){
+  const campos = [['Marca','marca'],['Modelo','modelo'],['Año','anio'],['Motor','motor'],['N° motor','num_motor'],
+    ['Caja','caja'],['Tracción','traccion'],['VIN','vin'],['Patente','patente'],['Notas','notas']];
+  return `<div class="card"><div class="row" style="margin-bottom:8px"><h3>${esc(v.nombre)}</h3>
+      <button class="s right" onclick="formVeh('${v.id}')">Editar</button></div>
+    <div class="kv">${campos.map(([l,k]) => `<div>${l}</div><div>${esc(v[k] || '—')}</div>`).join('')}</div></div>
+  <div class="card"><div class="row" style="margin-bottom:6px"><h3>Intervalos de mantención</h3>
+      <button class="s right" onclick="formPlan()">+ Agregar</button></div>
+    ${de('Planes', v).map(p => `<div class="row" style="padding:6px 0;border-top:1px solid var(--bd)" onclick="formPlan('${p.id}')">
+      <span>${esc(p.tipo)}</span><span class="mut right">${n(p.cada_km) ? km(p.cada_km) : ''} ${n(p.cada_meses) ? '/ ' + p.cada_meses + ' m' : ''}</span></div>`).join('')}
+    <div class="mut" style="margin-top:6px">Toca un intervalo para cambiarlo. Los valores iniciales son de referencia; ajústalos según el manual o tu uso.</div></div>
+  <button class="s" onclick="formVeh()">+ Agregar otro vehículo</button>`;
+}
+
+function ajustes(){
+  return `<div class="card"><h3>Conexión con Google Sheets</h3>
+    <div class="mut">Sin estos datos la app guarda todo solo en este teléfono.</div>
+    <label>URL del backend (/exec)</label><input id="aUrl" value="${esc(cfg.url || '')}">
+    <label>Clave</label><input id="aKey" type="password" value="${esc(cfg.key || '')}">
+    <div class="row" style="margin-top:10px"><button class="b" onclick="guardarAjustes()">Guardar y conectar</button></div></div>
+  <div class="card"><h3>Datos iniciales</h3>
+    <div class="mut">Carga la ficha de la Santa Fe con los repuestos, mantenciones e intervalos registrados hasta ahora. Solo agrega lo que falte.</div>
+    <div class="row" style="margin-top:10px"><button class="b" onclick="cargarSemilla()">Cargar datos de la Santa Fe</button></div></div>
+  <div class="card"><h3>Respaldo</h3>
+    <div class="row"><button class="s" onclick="exportar()">Descargar respaldo (JSON)</button></div></div>
+  <div class="mut">Modo actual: ${remoto() ? 'conectado a Google Sheets' : 'solo en este teléfono'}</div>`;
+}
+
+/* ===== Formularios ===== */
+function abrir(html){ document.getElementById('mbox').innerHTML = html; document.getElementById('modal').style.display = 'flex'; }
+function cerrar(){ document.getElementById('modal').style.display = 'none'; }
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') cerrar(); });
+
+function campo(k, l, val, tipo = 'text', opts){
+  if (tipo === 'select') return `<label>${l}</label><select id="f_${k}">${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  if (tipo === 'area') return `<label>${l}</label><textarea id="f_${k}" rows="3">${esc(val)}</textarea>`;
+  return `<label>${l}</label><input id="f_${k}" type="${tipo}" value="${esc(val)}" ${tipo === 'number' ? 'inputmode="numeric"' : ''}>`;
+}
+function leer(keys){ const o = {}; keys.forEach(k => { const e = document.getElementById('f_' + k); if (e) o[k] = e.value.trim(); }); return o; }
+function botones(sheet, id){
+  return `<div class="row" style="margin-top:14px"><button class="b" id="btnG">Guardar</button>
+    <button class="s" onclick="cerrar()">Cancelar</button>${id ? `<button class="d right" onclick="borrar('${sheet}','${id}')">Borrar</button>` : ''}</div>`;
+}
+async function guardarForm(sheet, row){
+  const b = document.getElementById('btnG'); b.disabled = true; b.textContent = 'Guardando…';
+  try { await upsert(sheet, row); cerrar(); render(); toast('Guardado'); }
+  catch(e) { toast('Error: ' + e.message); b.disabled = false; b.textContent = 'Guardar'; }
+}
+
+function formKm(){
+  const v = veh();
+  abrir(`<h3>Actualizar kilometraje</h3>${campo('km_actual','Kilometraje del tablero', v.km_actual, 'number')}${botones()}`);
+  document.getElementById('btnG').onclick = () => guardarForm('Vehiculos', {...v, km_actual: leer(['km_actual']).km_actual, km_fecha: hoy()});
+}
+
+function formMant(id){
+  const v = veh(), m = DB.Mantenciones.find(x => x.id === id) || {fecha: hoy(), km: v.km_actual};
+  const tipos = [...new Set([...de('Planes', v).map(p => p.tipo), 'Otro', m.tipo].filter(Boolean))];
+  abrir(`<h3>${id ? 'Editar' : 'Nueva'} mantención</h3>
+    ${campo('tipo','Tipo de trabajo', m.tipo || tipos[0], 'select', tipos)}
+    ${campo('fecha','Fecha', m.fecha, 'date')}${campo('km','Kilometraje', m.km, 'number')}
+    ${campo('detalle','Detalle (qué se hizo)', m.detalle, 'area')}
+    ${campo('repuestos','Repuestos usados (marca y número)', m.repuestos, 'area')}
+    ${campo('costo','Costo total ($)', m.costo, 'number')}${campo('lugar','Lugar / taller', m.lugar)}
+    ${campo('notas','Notas', m.notas, 'area')}
+    <label>Foto de la boleta</label><input id="f_foto" type="file" accept="image/*">
+    ${m.foto_url ? (m.foto_url.startsWith('data:') ? `<img class="boleta" src="${m.foto_url}">` : `<div style="margin-top:6px"><a href="${esc(m.foto_url)}" target="_blank">Ver boleta en Drive</a></div>`) : ''}
+    ${botones('Mantenciones', id)}`);
+  document.getElementById('btnG').onclick = async () => {
+    const row = {...m, ...leer(['tipo','fecha','km','detalle','repuestos','costo','lugar','notas']), vehiculo_id: v.id};
+    const f = document.getElementById('f_foto').files[0];
+    if (f) {
+      try {
+        const data = await comprimir(f);
+        if (remoto()) row.foto_url = (await api('uploadPhoto', {name: `${row.fecha}_${row.tipo}.jpg`, data: data.split(',')[1]})).url;
+        else row.foto_url = data;
+      } catch(e) { toast('No se pudo subir la foto: ' + e.message); return; }
+    }
+    if (n(row.km) > n(v.km_actual)) await upsert('Vehiculos', {...v, km_actual: row.km, km_fecha: row.fecha});
+    guardarForm('Mantenciones', row);
+  };
+}
+
+function formRep(id){
+  const v = veh(), r = DB.Repuestos.find(x => x.id === id) || {};
+  abrir(`<h3>${id ? 'Editar' : 'Nuevo'} repuesto</h3>
+    ${campo('categoria','Categoría', r.categoria || 'Motor', 'select', ['Motor','Filtros','Transmisión','Suspensión y dirección','Frenos','Eléctrico','Otros'])}
+    ${campo('item','Repuesto', r.item)}${campo('marca','Marca', r.marca)}${campo('numero','Número / código', r.numero)}
+    ${campo('equivalentes','Equivalentes', r.equivalentes)}${campo('cantidad','Cantidad / medida', r.cantidad)}
+    ${campo('estado','Estado', r.estado || 'Confirmado', 'select', ['Confirmado','Instalado','Por confirmar','No sirve'])}
+    ${campo('notas','Notas', r.notas, 'area')}${botones('Repuestos', id)}`);
+  document.getElementById('btnG').onclick = () =>
+    guardarForm('Repuestos', {...r, ...leer(['categoria','item','marca','numero','equivalentes','cantidad','estado','notas']), vehiculo_id: v.id});
+}
+
+function formPlan(id){
+  const v = veh(), p = DB.Planes.find(x => x.id === id) || {};
+  abrir(`<h3>${id ? 'Editar' : 'Nuevo'} intervalo</h3>
+    ${campo('tipo','Tipo de trabajo', p.tipo)}${campo('cada_km','Cada cuántos km', p.cada_km, 'number')}
+    ${campo('cada_meses','Cada cuántos meses', p.cada_meses, 'number')}${campo('notas','Notas', p.notas, 'area')}
+    <div class="mut">El tipo debe escribirse igual que en las mantenciones para que se conecten.</div>${botones('Planes', id)}`);
+  document.getElementById('btnG').onclick = () => guardarForm('Planes', {...p, ...leer(['tipo','cada_km','cada_meses','notas']), vehiculo_id: v.id});
+}
+
+function formVeh(id){
+  const x = DB.Vehiculos.find(y => y.id === id) || {};
+  const ks = [['nombre','Nombre corto'],['marca','Marca'],['modelo','Modelo'],['anio','Año'],['motor','Motor'],['num_motor','N° motor'],
+    ['caja','Caja'],['traccion','Tracción'],['vin','VIN'],['patente','Patente'],['km_actual','Kilometraje'],['notas','Notas']];
+  abrir(`<h3>${id ? 'Editar' : 'Nuevo'} vehículo</h3>${ks.map(([k,l]) => campo(k, l, x[k], k === 'notas' ? 'area' : 'text')).join('')}${botones('Vehiculos', id)}`);
+  document.getElementById('btnG').onclick = () => {
+    const row = {...x, ...leer(ks.map(k => k[0]))};
+    if (!x.km_fecha || row.km_actual !== x.km_actual) row.km_fecha = hoy();
+    guardarForm('Vehiculos', row).then(() => { cfg.veh = row.id; guardarCfg(); render(); });
+  };
+}
+
+/* ===== Fotos, ajustes, respaldo ===== */
+function comprimir(file, max = 1400, q = 0.7){
+  return new Promise((ok, mal) => {
+    const img = new Image(), rd = new FileReader();
+    rd.onload = () => { img.src = rd.result; };
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = rd.onerror = () => mal(new Error('imagen no válida'));
+    rd.readAsDataURL(file);
+  });
+}
+async function guardarAjustes(){
+  cfg.url = document.getElementById('aUrl').value.trim();
+  cfg.key = document.getElementById('aKey').value.trim();
+  guardarCfg(); toast(remoto() ? 'Conectando…' : 'Modo local'); await cargar();
+}
+function exportar(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], {type: 'application/json'}));
+  a.download = 'mi-auto-respaldo-' + hoy() + '.json'; a.click();
+}
+async function cargarSemilla(){
+  const s = semilla(); const items = [];
+  SHEETS.forEach(sh => s[sh].forEach(row => { if (!DB[sh].some(x => x.id === row.id)) items.push({sheet: sh, row}); }));
+  if (!items.length) return toast('Los datos ya estaban cargados');
+  try {
+    if (remoto()) await api('bulk', {items});
+    items.forEach(({sheet, row}) => DB[sheet].push(row));
+    if (!remoto()) lsSet(LS_DATA, JSON.stringify(DB));
+    cfg.veh = 'v-santafe'; guardarCfg(); tab = 'resumen'; render(); toast(items.length + ' registros cargados');
+  } catch(e) { toast('Error: ' + e.message); }
+}
+
+/* ===== Datos iniciales (lo registrado hasta dic 2026) ===== */
+function semilla(){
+  const v = 'v-santafe';
+  const R = (id, categoria, item, marca, numero, equivalentes, cantidad, estado, notas) => ({id, vehiculo_id: v, categoria, item, marca, numero, equivalentes, cantidad, estado, notas});
+  const M = (id, fecha, km, tipo, detalle, notas) => ({id, vehiculo_id: v, fecha, km, tipo, detalle, repuestos: '', costo: '', lugar: '', foto_url: '', notas});
+  const P = (id, tipo, cada_km, cada_meses, notas) => ({id, vehiculo_id: v, tipo, cada_km, cada_meses, notas});
+  return {
+    Vehiculos: [{id: v, nombre: 'Santa Fe 2011', marca: 'Hyundai', modelo: 'Santa Fe CM 2.2 CRDi', anio: '2011',
+      motor: 'D4HB 2.2 diésel (197 hp)', num_motor: 'D4HBAU247399', caja: 'Automática 6 velocidades A6LF2 (confirmar en la placa de la caja)',
+      traccion: '4x4 (4WD Lock)', vin: 'KMHSJ81XDBU641355', patente: '', km_actual: '152953', km_fecha: '2026-12-10', notas: 'Fabricada en Corea (Ulsan)'}],
+    Repuestos: [
+      R('r-aceite','Motor','Aceite de motor','Mannol','Energy Premium 7908 5W-30','Cualquier 5W-30 ACEA C3','6,7 L con filtro','Confirmado','Echar 6 L, hacer andar 1 min, esperar y completar con la varilla'),
+      R('r-golilla','Motor','Golilla tapón del cárter','Hyundai','21513-23001','','1','Por confirmar','Cambiar en cada cambio de aceite; confirmar número con el VIN'),
+      R('r-faceite','Filtros','Filtro de aceite','Hyundai','26320-2F100','Mahle OX 377D, Wix WL7478, Filtron OE 674/6','1','Por confirmar','Tipo elemento (cartucho); trae O-rings para la tapa'),
+      R('r-faire','Filtros','Filtro de aire','HK by Universe Filter','UK-8052','Hyundai 28113-2P300, Wix WA9712','1','Confirmado','El 28113-2B000 NO sirve: es del motor D4EB y es más chico'),
+      R('r-fpetroleo','Filtros','Filtro de petróleo','Kendall','31922-2B900','Mann WK 824/3; alternativa Hyundai 31922-2W000 (84 x 144 mm)','1','Por confirmar','El instalado es i-filter Suhhung (Corea, sin número visible). El Kendall se vio más chico: comparar rosca, goma y rosca del sensor antes de montar. Apretar a mano 2/3 de vuelta y purgar con la bomba de cebado'),
+      R('r-atf','Transmisión','Aceite caja automática (A6LF2)','Hyundai','ATF SP-IV','Cualquier ATF con aprobación Hyundai SP-IV','Total ~7,8 L; cada vaciado saca ~4 L','Confirmado','Nunca cambiado. Revisar color y olor antes; vaciado y llenado sin lavado a presión, 2-3 veces. Comprar 5 L por vaciado'),
+      R('r-terminales','Suspensión y dirección','Terminales de dirección','','','','2','Instalado','Número no registrado'),
+      R('r-axiales','Suspensión y dirección','Axiales','','','','2','Instalado','Número no registrado'),
+      R('r-bandejas','Suspensión y dirección','Bandejas','','','','2','Instalado','Número no registrado'),
+      R('r-homocinetica','Suspensión y dirección','Homocinética','','','','1','Instalado','Número no registrado'),
+      R('r-bieleta','Suspensión y dirección','Bieleta lado copiloto','','','','1','Por confirmar','Tiene un leve sonido; sigue un "taca taca" en baches'),
+      R('r-bateria','Eléctrico','Batería','','','','1','Instalada','Cambiada en nov 2026; modelo no registrado')
+    ],
+    Mantenciones: [
+      M('m-aceite-2612','2026-12-10','152953','Aceite de motor y filtro','Cambio de aceite con Mannol Energy Premium 7908 5W-30 (C3)','Confirmar si se cambió también el filtro de aceite'),
+      M('m-aire-2612','2026-12-10','152953','Filtro de aire','Filtro HK UK-8052','Fecha y km aproximados'),
+      M('m-susp-2611','2026-11-17','','Suspensión y dirección','Terminales de dirección, axiales, bandejas y homocinética. Se desarmaron los frenos delanteros','Fecha aproximada; km no registrado. Después aparecieron las luces ESC/TCS y DBC'),
+      M('m-bat-2611','2026-11-17','','Batería','Cambio de batería','Fecha aproximada')
+    ],
+    Planes: [
+      P('p-aceite','Aceite de motor y filtro','10000','12','Referencia conservadora para diésel'),
+      P('p-aire','Filtro de aire','15000','12','Acortar si anda mucho en tierra'),
+      P('p-petroleo','Filtro de petróleo','30000','24','Drenar agua si se enciende la luz'),
+      P('p-atf','Aceite caja automática','60000','48','Nunca cambiado a los 152.953 km'),
+      P('p-susp','Suspensión y dirección','20000','12','Revisión de juegos y gomas'),
+      P('p-bat','Batería','','24','Revisar voltaje: 12,6 V en reposo, 13,8-14,6 V en marcha')
+    ]
+  };
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+cargar();
+</script>
+</body>
+</html>
