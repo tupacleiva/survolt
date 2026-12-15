@@ -3,83 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
 <title>Calcula tu sistema solar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&display=swap">
 <style>
 /* VOICE: directo, de eléctrico de barrio; cuentas claras, sin jerga.
-   IDEA: la boleta de luz y el afiche SurVolt: cajas negras, bordes gruesos, rayo.
+   IDEA: la cotización SurVolt: fondo negro, amarillo de marca, cajas redondeadas de borde fino.
    PICTURE: el resultado en grande (batería, paneles, inversor) que cambia en vivo.
-   COLOUR and TYPE: blanco y negro puro como el afiche; Archivo 900 para cifras y títulos.
+   COLOUR and TYPE: negro, blanco y amarillo #f5b800; Archivo 900 para cifras y títulos.
    LAYOUT: una columna de pasos numerados; en pantallas anchas el resultado queda fijo a la derecha. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#000,#fff);--inv:light-dark(#fff,#000);--mute:light-dark(#555,#aaa)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#111;--ink:#fff;--y:#f5b800;--inv:#111;--mute:#b9b9b9;--line:#4a4a4a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 b,strong{font-weight:900}
-.top{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px}
-.top svg{width:38px;height:38px}
-.lg1{font-size:30px;font-weight:900;letter-spacing:2px;line-height:1}
-.lg2{font-size:10.5px;font-weight:700;letter-spacing:3px}
-.hero{background:var(--ink);color:var(--inv);text-align:center;padding:18px 16px 20px}
-.hero h1{margin:0;font-size:clamp(32px,8vw,52px);line-height:1.02;font-weight:900;text-wrap:balance}
-.hero p{margin:8px auto 0;max-width:34em;font-weight:500}
-.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.top,.hero,.wrap,.foot{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:22px}
+.lg1{display:flex;align-items:center;font-size:36px;font-weight:900;letter-spacing:1px;line-height:1}
+.lg1 i{font-style:normal;color:var(--y)}
+.lg1 svg{width:22px;height:36px;margin-left:6px}
+@media(max-width:560px){.slog{display:none}}
+.lg2{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.6px;margin-top:6px;padding-bottom:8px;border-bottom:2px solid var(--y)}
+.slog{font-style:italic;font-weight:900;color:var(--y);font-size:17px;line-height:1.15;text-align:right;border-bottom:2px solid var(--y);padding-bottom:3px}
+.hero{padding-top:20px;padding-bottom:18px}
+.badge{display:inline-block;background:var(--y);color:var(--inv);font-weight:900;font-size:13px;letter-spacing:.8px;padding:4px 14px;border-radius:8px;margin-bottom:10px}
+.hero h1{margin:0;font-size:clamp(30px,8vw,50px);line-height:1.04;font-weight:900;text-transform:uppercase;text-wrap:balance}
+.hero h1 span{display:block;color:var(--y)}
+.hero p{margin:10px 0 0;max-width:34em;font-weight:500}
+.wrap{padding-top:22px;padding-bottom:36px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;border-top:1px solid var(--line)}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.res{position:sticky;top:16px}}
-.step{border:4px solid var(--ink);margin-bottom:18px}
-.sh{background:var(--ink);color:var(--inv);display:flex;align-items:center;gap:10px;padding:10px 14px}
-.sh .n{width:30px;height:30px;border-radius:50%;background:var(--inv);color:var(--ink);display:grid;place-items:center;font-weight:900;flex:none}
-.sh h2{margin:0;font-size:21px;line-height:1.1;font-weight:900}
-.sb{padding:14px}
-.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.step{border:1.5px solid var(--y);border-radius:14px;margin-bottom:18px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;padding:14px 14px 0}
+.sh .n{width:30px;height:30px;border-radius:50%;background:var(--y);color:var(--inv);display:grid;place-items:center;font-weight:900;flex:none}
+.sh h2{margin:0;font-size:20px;line-height:1.1;font-weight:900;text-transform:uppercase;color:var(--y)}
+.sb{padding:12px 14px 14px}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
 .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-input[type=number]{font:900 28px Archivo,sans-serif;width:150px;padding:6px 10px;border:3px solid var(--ink);background:var(--bg);color:var(--ink)}
-input[type=range]{width:100%;accent-color:currentColor;height:44px}
+input[type=number]{font:900 28px Archivo,sans-serif;width:150px;padding:6px 10px;border:2px solid var(--y);border-radius:8px;background:var(--bg);color:var(--y)}
+input[type=range]{width:100%;accent-color:var(--y);height:44px}
 .unit{font-weight:900;font-size:20px}
 .calc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:17px}
-.pill{border:3px solid var(--ink);padding:4px 10px;font-weight:700;white-space:nowrap}
-.pill.k{background:var(--ink);color:var(--inv);font-weight:900}
-.op{font-weight:900;font-size:24px}
+.pill{border:1.5px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.pill.k{background:var(--y);border-color:var(--y);color:var(--inv);font-weight:900}
+.op{font-weight:900;font-size:24px;color:var(--y)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.opt{font:inherit;cursor:pointer;min-height:48px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px;text-align:center;font-weight:700}
-.opt[aria-pressed=true]{background:var(--ink);color:var(--inv)}
+.opt{font:inherit;cursor:pointer;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px;text-align:center;font-weight:700}
+.opt[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--inv)}
 .opt:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .opt b{display:block;font-size:22px;line-height:1.1}
 .opt small{display:block;font-size:13px;font-weight:500}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 @media(min-width:560px){.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;border:2px solid currentColor;padding:0 5px;margin-top:4px}
+.tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;border:1.5px solid currentColor;border-radius:5px;padding:0 5px;margin-top:4px;color:var(--y)}
+.opt[aria-pressed=true] .tag{color:var(--inv)}
 .bars{margin-top:14px;display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;align-items:center;gap:8px;font-size:14px}
-.bar .t{height:18px;border:2px solid var(--ink)}
-.bar .f{height:100%;background:var(--ink)}
+.bar .t{height:18px;border:1.5px solid var(--line);border-radius:5px;overflow:hidden}
+.bar .f{height:100%;background:var(--y)}
+.bar.me .f{background:var(--ink)}
 .bar .v{text-align:right;font-weight:900;white-space:nowrap}
 .ap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.chk{display:flex;align-items:center;gap:10px;border:3px solid var(--ink);padding:8px 10px;min-height:48px;cursor:pointer;font-weight:700;font-size:15px}
-.chk input{width:22px;height:22px;accent-color:currentColor;flex:none}
+.chk{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:48px;cursor:pointer;font-weight:700;font-size:15px}
+.chk:has(input:checked){border-color:var(--y)}
+.chk input{width:22px;height:22px;accent-color:var(--y);flex:none}
 .chk small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
 .tot{margin-top:12px;font-size:17px}
-.res{border:4px solid var(--ink)}
-.rh{background:var(--ink);color:var(--inv);padding:12px 14px;font-size:22px;font-weight:900}
-.ri{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:3px solid var(--ink)}
+.tot b{color:var(--y)}
+.res{border:1.5px solid var(--y);border-radius:14px;overflow:hidden}
+.rh{padding:14px 14px 4px;font-size:21px;font-weight:900;text-transform:uppercase;color:var(--y)}
+.ri{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
 .ri:first-of-type{border-top:0}
-.ri svg{width:46px;height:48px;flex:none}
+.ri svg{width:46px;height:48px;flex:none;color:var(--y)}
 .ri .l{font-size:14px;font-weight:700}
-.ri .big{font-size:clamp(26px,6vw,34px);font-weight:900;line-height:1.05;white-space:nowrap}
+.ri .big{font-size:clamp(26px,6vw,34px);font-weight:900;line-height:1.05;white-space:nowrap;color:var(--y)}
 .ri .s{font-size:14px;color:var(--mute)}
-.cta{display:block;margin:14px;text-align:center;background:var(--ink);color:var(--inv);text-decoration:none;font-weight:900;font-size:18px;padding:14px;min-height:48px}
-.num{text-align:center;font-weight:700;margin:-6px 14px 12px}
+.cta{display:block;margin:14px;text-align:center;background:var(--y);color:var(--inv);text-decoration:none;font-weight:900;font-size:18px;padding:14px;min-height:48px;border-radius:10px}
+.num{text-align:center;font-weight:900;color:var(--y);margin:-4px 14px 12px}
 .note{font-size:13px;color:var(--mute);padding:0 14px 14px;margin:0}
-.warn{border:3px solid var(--ink);padding:10px 12px;margin-top:12px;font-size:14px}
+.warn{border:1.5px solid var(--y);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:2px solid var(--y);padding-top:16px;padding-bottom:22px;font-weight:900}
+.foot .w{font-size:22px;letter-spacing:1px}.foot .w i{font-style:normal;color:var(--y)}
+.foot em{color:var(--y)}
 </style>
 </head>
 <body>
 <header class="top" aria-label="SurVolt">
-  <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="currentColor"/><path d="M27 2L9 28H22L17 46L37 18H24Z" fill="var(--bg)"/></svg>
-  <div><div class="lg1">SURVOLT</div><div class="lg2">SOLUCIONES ELÉCTRICAS</div></div>
+  <div><div class="lg1">SUR<i>VOLT</i><svg viewBox="0 0 22 36" aria-hidden="true"><path d="M14 0L0 20H9L6 36L22 13H12Z" fill="#f5b800"/></svg></div><div class="lg2">ENERGÍA QUE TE DA TRANQUILIDAD</div></div>
+  <div class="slog">Tu energía,<br>siempre disponible</div>
 </header>
 <section class="hero">
-  <h1>Calcula tu sistema solar</h1>
+  <div class="badge">CALCULADORA</div>
+  <h1>Calcula tu <span>sistema solar</span></h1>
   <p>Con tu boleta de luz, en cuatro pasos. Elige batería, paneles e inversor y mándanos el resultado.</p>
 </section>
 
@@ -134,6 +148,7 @@ input[type=range]{width:100%;accent-color:currentColor;height:44px}
   <p class="note">Cálculo referencial. Confirmamos el sistema con tu boleta y una visita a tu casa.</p>
 </aside>
 </main>
+<footer class="foot"><span class="w">SUR<i>VOLT</i></span><em>Energía para un mejor mañana</em></footer>
 
 <script>
 {
@@ -172,8 +187,8 @@ function render(){
   else bw.hidden=true;
   $('pans').innerHTML=PANS.map(n=>`<button class="opt" data-p="${n}" aria-pressed="${n===pan}"><b>${n} paneles</b><small>${f(n*PW/1000,2)} kWp</small>${n===rp?'<span class="tag">RECOMENDADO</span>':''}</button>`).join('');
   const pn=pan??8, gv=pn*VER, gi=pn*INV, mx=Math.max(gv,d)*1.05;
-  const bar=(l,v)=>`<div class="bar"><span>${l}</span><div class="t"><div class="f" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="v">${f(v)} kWh</span></div>`;
-  $('pbars').innerHTML=bar('Tu consumo',d)+bar('Verano',gv)+bar('Invierno',gi)+(rp?'':'<div class="warn"><b>Tu consumo pide más de 8 paneles.</b> Escríbenos y lo calculamos contigo.</div>');
+  const bar=(l,v,c='')=>`<div class="bar ${c}"><span>${l}</span><div class="t"><div class="f" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="v">${f(v)} kWh</span></div>`;
+  $('pbars').innerHTML=bar('Tu consumo',d,'me')+bar('Verano',gv)+bar('Invierno',gi)+(rp?'':'<div class="warn"><b>Tu consumo pide más de 8 paneles.</b> Escríbenos y lo calculamos contigo.</div>');
   $('tot').innerHTML=`Encendido a la vez: <b>${f(w,0)} W</b> → ${inv?'inversor de <b>'+inv+' kW</b>':'<b>más de lo que soporta un inversor de 8 kW</b>, consúltanos'}`;
   const it=(ic,l,big,s)=>`<div class="ri">${ic}<div><div class="l">${l}</div><div class="big">${big}</div><div class="s">${s}</div></div></div>`;
   $('rlist').innerHTML=
