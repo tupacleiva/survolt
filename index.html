@@ -18,7 +18,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&display=swap"></noscript>
 <style>
 /* VOICE: directo, de eléctrico de barrio; cuentas claras, sin jerga.
    IDEA: la cotización SurVolt: fondo negro, amarillo de marca, cajas redondeadas de borde fino.
@@ -119,6 +120,29 @@ input.sm{font-size:20px;width:170px;border-width:1.5px;border-color:var(--line);
 .ben b{color:var(--y)}
 .vac{margin:0;padding:14px;font-weight:900;font-size:18px}
 .cta2{display:block;margin:0 14px 14px;text-align:center;border:1.5px solid var(--y);color:var(--y);text-decoration:none;font-weight:900;font-size:16px;padding:11px;min-height:48px;border-radius:10px}
+/* 2.0 */
+.sea{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px 2px;border-top:1px solid var(--line)}
+.se{border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.se.ok{border-color:var(--y)}
+.se .h{font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}
+.se .h svg{width:20px;height:20px;flex:none;color:var(--y)}
+.se .g{font-size:13px;color:var(--mute);margin-top:4px}
+.se .e{font-weight:900;font-size:15px;margin-top:4px;line-height:1.2}
+.se.ok .e{color:var(--y)}
+.wl{padding:0 14px}
+.wl:empty{display:none}
+.wl .warn{margin-top:12px}
+.warn ul{margin:6px 0 0;padding-left:18px}
+.warn li{margin-top:2px}
+.sim{display:block;margin:0 14px 14px;text-align:center;color:var(--ink);text-decoration:underline;font-weight:700;font-size:15px;padding:6px}
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--y);color:var(--inv);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));font-weight:900;font-size:15px;text-decoration:none;box-shadow:0 -4px 14px #0008;transition:transform .2s}
+.sbar span:last-child{white-space:nowrap}
+.sbar.off{transform:translateY(110%)}
+@media(min-width:900px){.sbar{display:none}}
+@media(prefers-reduced-motion:reduce){.sbar{transition:none}}
+body{padding-bottom:64px}
+@media(min-width:900px){body{padding-bottom:0}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -130,13 +154,30 @@ input.sm{font-size:20px;width:170px;border-width:1.5px;border-color:var(--line);
   <div class="badge">CALCULADORA SOLAR</div>
   <p class="kick">¿Cansado de los cortes de luz?</p>
   <h1>Calcula tu <span>sistema solar</span></h1>
-  <p>En 1 minuto, para tu casa o tu campo, con boleta de luz o sin ella. Elige batería, paneles e inversor y mándanos el resultado por WhatsApp.</p>
+  <p>En 1 minuto, para tu casa o tu campo, con boleta de luz o sin ella. Te mostramos qué esperar en verano y en invierno, y nos mandas el resultado por WhatsApp.</p>
 </section>
 
 <main class="wrap">
 <div>
   <section class="step">
-    <div class="sh"><span class="n">1</span><h2>Tu consumo</h2></div>
+    <div class="sh"><span class="n">1</span><h2>¿Cómo es la luz donde vives?</h2></div>
+    <div class="sb">
+      <div id="red" class="seg" role="group" aria-label="Red eléctrica">
+        <button class="opt" data-r="cortes"><b>Se corta seguido</b><small>tengo red</small></button>
+        <button class="opt" data-r="estable"><b>Casi no se corta</b><small>tengo red</small></button>
+        <button class="opt" data-r="no"><b>No tengo red</b><small>parcela o campo</small></button>
+      </div>
+      <div class="q">¿Tienes generador?</div>
+      <div id="gen" class="seg s2" role="group" aria-label="Generador">
+        <button class="opt" data-g="si"><b>Sí</b></button>
+        <button class="opt" data-g="no"><b>No</b></button>
+      </div>
+      <p class="hint">Con red, el sistema te da respaldo y baja la cuenta. Sin red, tiene que cubrir también el invierno.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="sh"><span class="n">2</span><h2>Tu consumo</h2></div>
     <div class="sb">
       <div id="modo" class="seg s2" role="group" aria-label="¿Tienes boleta de luz?">
         <button class="opt" data-m="boleta"><b>Tengo boleta</b><small>uso el consumo de la boleta</small></button>
@@ -162,27 +203,28 @@ input.sm{font-size:20px;width:170px;border-width:1.5px;border-color:var(--line);
   </section>
 
   <section class="step">
-    <div class="sh"><span class="n">2</span><h2>Días de autonomía y batería</h2></div>
+    <div class="sh"><span class="n">3</span><h2>Días de autonomía y batería</h2></div>
     <div class="sb">
       <div id="dias" class="seg" role="group" aria-label="Días de autonomía"></div>
       <div class="calc"><span class="pill" id="c2a">4 kWh</span><span class="op">×</span><span class="pill" id="c2b">2 días</span><span class="op">=</span><span class="pill k" id="c2c">8 kWh</span></div>
       <div id="bats" class="cards c4" role="group" aria-label="Baterías Felicity"></div>
-      <p class="hint">Baterías de litio Felicity Solar de 48 V. Se usa el 90 % de su capacidad. La autonomía es sin red y sin sol: lo que aguantas en un temporal. Con paneles, la batería se recarga de día.</p>
+      <p class="hint">Baterías de litio Felicity Solar de 48 V. Se usa el 90 % de su capacidad. La autonomía es con la batería llena, sin red y sin sol: lo que aguantas en un temporal.</p>
       <div class="warn" id="bwarn" hidden></div>
     </div>
   </section>
 
   <section class="step">
-    <div class="sh"><span class="n">3</span><h2>Paneles solares</h2></div>
+    <div class="sh"><span class="n">4</span><h2>Paneles solares</h2></div>
     <div class="sb">
       <div id="pans" class="cards c3" role="group" aria-label="Cantidad de paneles"></div>
       <div class="bars" id="pbars"></div>
+      <div id="pwarn"></div>
       <p class="hint">Paneles OSDA 585 W bifacial. Estimación para el Biobío: cada panel genera cerca de 3,3 kWh al día en verano y 1 kWh en invierno.</p>
     </div>
   </section>
 
   <section class="step">
-    <div class="sh"><span class="n">4</span><h2>¿Qué usas al mismo tiempo?</h2></div>
+    <div class="sh"><span class="n">5</span><h2>¿Qué usas al mismo tiempo?</h2></div>
     <div class="sb">
       <div id="aps" class="ap"></div>
       <div class="tot" id="tot"></div>
@@ -191,44 +233,38 @@ input.sm{font-size:20px;width:170px;border-width:1.5px;border-color:var(--line);
   </section>
 
   <section class="step">
-    <div class="sh"><span class="n">5</span><h2>Cuéntanos de tu casa</h2></div>
+    <div class="sh"><span class="n">6</span><h2>Para tu mensaje</h2></div>
     <div class="sb">
-      <div class="q">¿Cómo es la luz donde vives?</div>
-      <div id="red" class="seg" role="group" aria-label="Red eléctrica">
-        <button class="opt" data-r="cortes"><b>Se corta seguido</b><small>tengo red</small></button>
-        <button class="opt" data-r="estable"><b>Casi no se corta</b><small>tengo red</small></button>
-        <button class="opt" data-r="no"><b>No tengo red</b><small>parcela o campo</small></button>
-      </div>
-      <div class="q">¿Usas generador?</div>
-      <div id="gen" class="seg s2" role="group" aria-label="Generador">
-        <button class="opt" data-g="si"><b>Sí</b></button>
-        <button class="opt" data-g="no"><b>No</b></button>
-      </div>
-      <div class="g2">
+      <div class="g2" style="margin-top:0">
         <div class="fld"><label for="nom">Tu nombre</label><input id="nom" type="text" autocomplete="name" placeholder="Ej: Mauricio Neira"></div>
         <div class="fld"><label for="com">Sector y comuna</label><input id="com" type="text" placeholder="Ej: Las Varas, Santa Juana"></div>
       </div>
-      <p class="hint">Todo es opcional. Solo se usa para armar el mensaje de WhatsApp que tú envías.</p>
+      <p class="hint">Es opcional. No se guarda en ninguna parte: solo va en el mensaje de WhatsApp que tú envías.</p>
     </div>
   </section>
 </div>
 
-<aside class="res" aria-live="polite">
+<aside class="res" id="res" aria-live="polite">
   <div class="rh">Tu sistema SurVolt</div>
   <div id="rlist"></div>
+  <div class="sea" id="sea"></div>
   <ul class="ben" id="ben"></ul>
-  <div class="warn" id="rwarn" style="margin:12px 14px 0" hidden></div>
+  <div class="wl" id="rwarn"></div>
   <a class="cta" id="wa" href="https://wa.me/56991589382">Pedir mi cotización por WhatsApp</a>
   <p class="num">Guido · +56 9 9158 9382</p>
+  <a class="sim" id="sim" href="https://tupacleiva.github.io/simulador-inversor/" target="_blank" rel="noopener" hidden>Ver cómo trabajaría tu inversor →</a>
   <p class="note">Sin compromiso. Cálculo referencial: confirmamos el sistema con una visita a tu casa o campo. No incluye el consumo propio del inversor.</p>
   <a class="cta2" id="share" href="#">Compartir con un vecino</a>
 </aside>
 </main>
+<a class="sbar" id="sbar" href="#res"><span id="sbarT">Tu sistema</span><span>Ver resultado ↓</span></a>
 <footer class="foot"><span class="w">SUR<i>VOLT</i></span><em>Energía para un mejor mañana</em></footer>
 
 <script>
 {
 const SITE='https://tupacleiva.github.io/survolt/';
+const SIM='https://tupacleiva.github.io/simulador-inversor/';
+const WA='https://wa.me/56991589382';
 const BATS=[5.12,8.75,14.3,23.5], PANS=[4,6,8], PW=585, USE=0.9;
 const VER=3.3;            // kWh al día por panel en verano
 const INV=1.0;            // kWh al día por panel en invierno
@@ -250,131 +286,258 @@ const APS=[
  ['Esmeril, taladro y herramientas',1000,0.3,0,'herramientas'],
  ['Soldadora',3500,0.5,0,'soldadora']
 ];
+// Código del afiche: ?a=CODIGO en el link del QR (solo letras, números y guiones)
+const AF=(()=>{try{return (new URLSearchParams(location.search).get('a')||'').replace(/[^\w-]/g,'').slice(0,20)}catch(e){return ''}})();
 const st={modo:'boleta',kwh:120,pago:0,dias:2,bat:null,pan:null,have:APS.map(a=>!!a[3]),on:APS.map(a=>a[3]===1),red:null,gen:null};
 const f=(n,d=1)=>n.toLocaleString('es-CL',{maximumFractionDigits:d,minimumFractionDigits:0});
 const $=id=>document.getElementById(id);
 const IC={
  bat:'<svg viewBox="0 0 48 50" aria-hidden="true"><rect x="6" y="10" width="36" height="36" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="3.5"/><rect x="12" y="4" width="8" height="6" rx="1" fill="currentColor"/><rect x="28" y="4" width="8" height="6" rx="1" fill="currentColor"/><path d="M26 15L16 30H23L21 41L32 25H25Z" fill="currentColor"/></svg>',
  pan:'<svg viewBox="0 0 48 50" aria-hidden="true"><path d="M8 6H40L45 34H3Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16.5 7L14.5 33M24 7V33M31.5 7L33.5 33M6 15.5H42M4.6 24.5H43.4" stroke="var(--bg)" stroke-width="2" fill="none"/><path d="M24 35V46M15 46H33" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
- inv:'<svg viewBox="0 0 48 50" aria-hidden="true"><rect x="7" y="3" width="34" height="44" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="3.5"/><rect x="13" y="9" width="22" height="12" rx="2" fill="currentColor"/><path d="M16 15C18 11 20 11 22 15S26 19 28 15S31 11 33 13" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="32" r="3" fill="currentColor"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M14 41H34" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
+ inv:'<svg viewBox="0 0 48 50" aria-hidden="true"><rect x="7" y="3" width="34" height="44" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="3.5"/><rect x="13" y="9" width="22" height="12" rx="2" fill="currentColor"/><path d="M16 15C18 11 20 11 22 15S26 19 28 15S31 11 33 13" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="32" r="3" fill="currentColor"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M14 41H34" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ sol:'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="currentColor"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.1 2.1M14.3 14.3l2.1 2.1M3.6 16.4l2.1-2.1M14.3 5.7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ nube:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.8 9.2 3 3 0 0 0 6 15Z" fill="currentColor"/></svg>'
 };
 const haveDia=()=>APS.reduce((s,a,i)=>s+(st.have[i]?a[2]:0),0);
-const mensual=()=>st.modo==='boleta'?st.kwh:Math.round(haveDia()*30);
-const diario=()=>Math.max(mensual(),1)/30;
-const recBat=()=>{const need=diario()*st.dias;return BATS.find(b=>b*USE>=need*0.97)??null};
-const recPan=()=>{const d=diario();return PANS.find(n=>n*(VER+INV)/2>=d)??null};
 const watts=()=>APS.reduce((s,a,i)=>s+(st.on[i]?a[1]:0),0);
 const recInv=w=>w<=5000?6:w<=6800?8:null;
-const lista=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0]||'';
+const lista=a=>a.length>1?a.slice(0,-1).join(', ')+(/ y /.test(a[a.length-1])?', ':' y ')+a[a.length-1]:a[0]||'';
 const dTxt=n=>'≈ '+f(n)+(n<1.05&&n>0.95?' día':' días');
+const pct=x=>Math.min(100,Math.round(x*100));
+
+/* ---------- Motor: todo lo que se muestra sale de aquí ---------- */
+function calcular(){
+  const sin=st.modo==='sin', vacio=sin&&haveDia()===0;
+  const mes=sin?Math.round(haveDia()*30):st.kwh, d=Math.max(mes,1)/30, need=d*st.dias;
+  const sinRed=st.red==='no', gen=st.gen==='si';
+  const rb=BATS.find(b=>b*USE>=need*0.97)??null, bat=st.bat??rb;
+  // Con red, los paneles se eligen por el promedio del año (la red pone lo que falta).
+  // Sin red, tienen que cubrir un día normal de invierno.
+  const cubreInv=PANS.find(n=>n*INV>=d)??null;
+  let rp, apoyoGen=false;
+  if(!sinRed) rp=PANS.find(n=>n*(VER+INV)/2>=d)??null;
+  else if(cubreInv) rp=cubreInv;
+  else if(gen){rp=PANS[PANS.length-1];apoyoGen=true}
+  else rp=null;
+  const pan=st.pan??rp, w=watts(), inv=recInv(w);
+  const gv=pan?pan*VER:0, gi=pan?pan*INV:0;
+  // Qué parte del consumo cubren los paneles en cada estación
+  const cob=g=>sinRed?Math.min(1,g/d):Math.min(g,d*PARTE_DIA)/d;
+  const cobV=cob(gv), cobI=cob(gi);
+  const faltaInv=sinRed&&pan?Math.max(0,d-gi):0;
+  // Lo que sobra de sol en un día de invierno para recargar la batería
+  const sobraInv=pan?gi-(sinRed?d:d*PARTE_DIA):0;
+  const recarga=bat&&sobraInv>0.05?bat*USE/sobraInv:null;
+  const ahorro=!sinRed&&!sin&&pan&&st.pago>0?Math.round(st.pago*(cobV+cobI)/2*PARTE_VARIABLE/1000)*1000:0;
+  return {sin,vacio,mes,d,need,sinRed,gen,rb,bat,rp,pan,apoyoGen,cubreInv,w,inv,gv,gi,cobV,cobI,faltaInv,sobraInv,recarga,ahorro};
+}
+
+/* ---------- Estado en el link (#...): para reabrir el mismo cálculo. Sin nombre ni comuna ---------- */
+const RC={cortes:'c',estable:'e',no:'n'}, GC={si:'s',no:'n'};
+function aLink(){
+  const bits=a=>a.reduce((s,v,i)=>s+(v?1<<i:0),0);
+  const p=['m'+(st.modo==='sin'?'s':'b'),'k'+st.kwh,'d'+st.dias,'h'+bits(st.have),'o'+bits(st.on)];
+  if(st.red) p.push('r'+RC[st.red]);
+  if(st.gen) p.push('g'+GC[st.gen]);
+  if(st.bat) p.push('b'+st.bat);
+  if(st.pan) p.push('p'+st.pan);
+  if(st.modo!=='sin'&&st.pago>0) p.push('$'+st.pago);
+  return SITE+(AF?'?a='+AF:'')+'#'+p.join('_');
+}
+function deLink(){
+  try{
+    const h=decodeURIComponent(location.hash.slice(1)); if(!/^m[bs]_/.test(h)) return;
+    for(const t of h.split('_')){
+      const k=t[0], v=t.slice(1), n=+v;
+      if(k==='m') st.modo=v==='s'?'sin':'boleta';
+      else if(k==='k'&&n>=1) st.kwh=Math.min(Math.round(n),5000);
+      else if(k==='d'&&[1,2,3].includes(n)) st.dias=n;
+      else if(k==='h'&&n>=0) st.have=APS.map((a,i)=>!!(n>>i&1));
+      else if(k==='o'&&n>=0) st.on=APS.map((a,i)=>!!(n>>i&1));
+      else if(k==='r') st.red=Object.keys(RC).find(x=>RC[x]===v)||null;
+      else if(k==='g') st.gen=Object.keys(GC).find(x=>GC[x]===v)||null;
+      else if(k==='b'&&BATS.includes(n)) st.bat=n;
+      else if(k==='p'&&PANS.includes(n)) st.pan=n;
+      else if(k==='$'&&n>0) st.pago=Math.min(Math.round(n),5000000);
+    }
+  }catch(e){/* link raro: se parte de cero */}
+}
 
 $('dias').innerHTML=[1,2,3].map(d=>`<button class="opt" data-d="${d}"><b>${d}</b><small>${d>1?'días':'día'}</small></button>`).join('');
+deLink();
+$('kwh').value=st.kwh; $('kwhR').value=Math.min(600,Math.max(30,st.kwh)); if(st.pago) $('pago').value=st.pago;
 $('aps').innerHTML=APS.map((a,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${st.on[i]?'checked':''}><span>${a[0]}<small>${f(a[1],0)} W</small></span></label>`).join('');
-$('have').innerHTML=APS.map((a,i)=>`<label class="chk"><input type="checkbox" data-h="${i}" ${a[3]?'checked':''}><span>${a[0]}<small>≈ ${f(a[2])} kWh al día</small></span></label>`).join('');
+$('have').innerHTML=APS.map((a,i)=>`<label class="chk"><input type="checkbox" data-h="${i}" ${st.have[i]?'checked':''}><span>${a[0]}<small>≈ ${f(a[2])} kWh al día</small></span></label>`).join('');
 
 function render(){
-  const sin=st.modo==='sin', mes=mensual(), d=diario(), need=d*st.dias, rb=recBat(), rp=recPan();
-  const bat=st.bat??rb, pan=st.pan??rp, w=watts(), inv=recInv(w);
+  const R=calcular(), {sin,vacio,mes,d,need,sinRed,gen,rb,bat,rp,pan,w,inv,gv,gi}=R;
   for(const b of $('modo').children) b.setAttribute('aria-pressed',b.dataset.m===st.modo);
-  $('mBoleta').hidden=sin; $('mSin').hidden=!sin;
-  $('c1a').textContent=f(st.kwh,0)+' kWh';
-  $('c1b').textContent=f(d)+' kWh al día';
-  $('s1a').textContent=f(haveDia())+' kWh al día';
-  $('s1b').textContent=f(mes,0)+' kWh al mes';
-  const vacio=sin&&haveDia()===0;
-  $('hwarn').hidden=!vacio;
-  for(const c of $('aps').querySelectorAll('input')) c.checked=st.on[+c.dataset.i];
-  $('c2a').textContent=f(d)+' kWh';
-  $('c2b').textContent=st.dias+(st.dias>1?' días':' día');
-  $('c2c').textContent=f(need)+' kWh';
-  for(const b of $('dias').children) b.setAttribute('aria-pressed',+b.dataset.d===st.dias);
   for(const b of $('red').children) b.setAttribute('aria-pressed',b.dataset.r===st.red);
   for(const b of $('gen').children) b.setAttribute('aria-pressed',b.dataset.g===st.gen);
-  $('bats').innerHTML=BATS.map(b=>{const days=b*USE/d;return `<button class="opt" data-b="${b}" aria-pressed="${b===bat}"><b>${f(b,2)} kWh</b><small>${days>=10?'más de 10 días':dTxt(days)}</small>${b===rb?'<span class="tag">RECOMENDADA</span>':''}</button>`}).join('');
+  for(const b of $('dias').children) b.setAttribute('aria-pressed',+b.dataset.d===st.dias);
+  for(const c of $('aps').querySelectorAll('input')) c.checked=st.on[+c.dataset.i];
+  for(const c of $('have').querySelectorAll('input')) c.checked=st.have[+c.dataset.h];
+  $('mBoleta').hidden=sin; $('mSin').hidden=!sin;
+  $('c1a').textContent=f(st.kwh,0)+' kWh';
+  $('c1b').textContent=f(st.kwh/30)+' kWh al día';
+  $('s1a').textContent=f(haveDia())+' kWh al día';
+  $('s1b').textContent=f(mes,0)+' kWh al mes';
+  $('hwarn').hidden=!vacio;
+
+  // Paso 3: batería
+  $('c2a').textContent=vacio?'0 kWh':f(d)+' kWh';
+  $('c2b').textContent=st.dias+(st.dias>1?' días':' día');
+  $('c2c').textContent=vacio?'0 kWh':f(need)+' kWh';
+  $('bats').innerHTML=BATS.map(b=>{const days=b*USE/d;return `<button class="opt" data-b="${b}" aria-pressed="${b===bat}"><b>${f(b,2)} kWh</b><small>${vacio?'marca artefactos':days>=10?'más de 10 días':dTxt(days)}</small>${b===rb&&!vacio?'<span class="tag">RECOMENDADA</span>':''}</button>`}).join('');
   const bw=$('bwarn');
-  if(!rb){bw.hidden=false;bw.innerHTML='<b>Necesitas más de 23,5 kWh.</b> Escríbenos y armamos un banco de baterías a tu medida.'}
+  if(vacio) bw.hidden=true;
+  else if(!rb){bw.hidden=false;bw.innerHTML='<b>Necesitas más de 23,5 kWh.</b> Escríbenos y armamos un banco de baterías a tu medida.'}
   else if(bat&&bat*USE<need*0.97){bw.hidden=false;bw.textContent='Con esta batería tendrías menos días de los que elegiste.'}
   else bw.hidden=true;
-  $('pans').innerHTML=PANS.map(n=>`<button class="opt" data-p="${n}" aria-pressed="${n===pan}"><b>${n} paneles</b><small>${f(n*PW/1000,2)} kWp</small>${n===rp?'<span class="tag">RECOMENDADO</span>':''}</button>`).join('');
-  const pn=pan??8, gv=pn*VER, gi=pn*INV, mx=Math.max(gv,d)*1.05;
-  const invierno=st.red==='no'&&gi<d;
-  const INVIERNO='<b>Sin red, el invierno manda.</b> En los meses oscuros los paneles no cubren todo tu consumo: se suma más paneles o el generador de apoyo. Lo vemos contigo.';
+
+  // Paso 4: paneles
+  $('pans').innerHTML=PANS.map(n=>`<button class="opt" data-p="${n}" aria-pressed="${n===pan}"><b>${n} paneles</b><small>${f(n*PW/1000,2)} kWp</small>${n===rp&&!vacio?'<span class="tag">RECOMENDADO</span>':''}</button>`).join('');
+  const pn=pan??8, bv=pn*VER, bi=pn*INV, mx=Math.max(bv,d)*1.05;
   const bar=(l,v,c='')=>`<div class="bar ${c}"><span>${l}</span><div class="t"><div class="f" style="width:${Math.min(100,v/mx*100)}%"></div></div><span class="v">${f(v)} kWh</span></div>`;
-  $('pbars').innerHTML=bar('Tu consumo',d,'me')+bar('Verano',gv)+bar('Invierno',gi)
-    +(rp?'':'<div class="warn"><b>Tu consumo pide más de 8 paneles.</b> Escríbenos y lo calculamos contigo.</div>')
-    +(invierno?'<div class="warn">'+INVIERNO+'</div>':'');
-  $('rwarn').hidden=!invierno||vacio; $('rwarn').innerHTML=INVIERNO;
+  $('pbars').innerHTML=vacio?'':bar('Tu consumo',d,'me')+bar('Verano',bv)+bar('Invierno',bi);
+  const avisos=vacio?[]:avisosDe(R);
+  $('pwarn').innerHTML=avisos.filter(a=>a.paso===4).map(a=>`<div class="warn">${a.t}</div>`).join('');
+
+  // Paso 5: inversor
   $('tot').innerHTML=`Encendido a la vez: <b>${f(w,0)} W</b> → ${inv?'inversor de <b>'+inv+' kW</b>':'<b>más de lo que soporta un inversor de 8 kW</b>, consúltanos'}`;
+
+  // Resultado
   const it=(ic,l,big,s)=>`<div class="ri">${ic}<div><div class="l">${l}</div><div class="big">${big}</div><div class="s">${s}</div></div></div>`;
-  $('rlist').innerHTML=vacio?'<p class="vac">Marca tus artefactos en el paso 1</p>':
-    it(IC.bat,'Batería de litio Felicity',bat?f(bat,2)+' kWh':'Consultar',bat?dTxt(bat*USE/d)+' de autonomía':'Más de 23,5 kWh')+
-    it(IC.pan,'Paneles OSDA 585 W',pan?pan+' paneles':'Consultar',pan?f(pan*PW/1000,2)+' kWp en total':'Más de 8 paneles')+
+  let recTxt='';
+  if(bat&&pan){
+    if(R.recarga) recTxt=R.recarga<=1.05?' · con sol de invierno se recarga en un día':` · con sol de invierno se recarga en ${dTxt(R.recarga).replace('≈ ','unos ')}`;
+    else recTxt=sinRed?(gen?' · en invierno la recarga el generador':' · en invierno el sol no alcanza a recargarla'):' · en invierno se apoya en la red para recargarse';
+  }
+  $('rlist').innerHTML=vacio?'<p class="vac">Marca tus artefactos en el paso 2</p>':
+    it(IC.bat,'Batería de litio Felicity',bat?f(bat,2)+' kWh':'Consultar',bat?dTxt(bat*USE/d)+' de autonomía'+recTxt:'Más de 23,5 kWh')+
+    it(IC.pan,'Paneles OSDA 585 W',pan?pan+' paneles':'Consultar',pan?f(pan*PW/1000,2)+' kWp en total':(sinRed?'Más de 8 paneles para el invierno':'Más de 8 paneles'))+
     it(IC.inv,'Inversor Felicity Solar',inv?inv+' kW':'Consultar',f(w,0)+' W encendidos a la vez');
 
-  // qué significa en la vida diaria
+  // Verano e invierno, lado a lado
+  const est=g=>{
+    if(!pan) return {ok:false,e:'Consultar'};
+    if(sinRed) return g>=d-0.01?{ok:true,e:'Te alcanza'}:{ok:false,e:'Faltan '+f(d-g)+' kWh'+(gen?': los pone el generador':'')};
+    // Con red: de día usan el sol; de noche la batería se guarda para los cortes y la casa usa la red
+    if(g>d*PARTE_DIA+0.05) return {ok:true,e:'De día sobra: carga la batería. De noche, la red'};
+    const x=pct(g/(d*PARTE_DIA));
+    return x>=100?{ok:true,e:'De día te alcanza. De noche, la red'}:{ok:false,e:'De día cubre el '+x+' %. El resto, la red'};
+  };
+  const sv=est(gv), si=est(gi);
+  const card=(ic,t,g,s)=>`<div class="se${s.ok?' ok':''}"><div class="h">${ic}${t}</div><div class="g">Sol: ${pan?f(g):'—'} kWh al día<br>Tú usas: ${f(d)} kWh</div><div class="e">${s.e}</div></div>`;
+  $('sea').hidden=vacio||!pan;
+  $('sea').innerHTML=vacio||!pan?'':card(IC.sol,'Verano',gv,sv)+card(IC.nube,'Invierno',gi,si);
+
+  // Beneficios: solo los que el sistema elegido puede cumplir
   const usa=APS.filter((a,i)=>st.on[i]).map(a=>a[4]);
   const cosas=usa.length?lista(usa.slice(0,3))+(usa.length>3?' y más':''):'tu casa';
   const B=[];
-  if(bat) B.push(`<b>${dTxt(bat*USE/d).replace('≈ ','Cerca de ')}</b> con ${cosas} funcionando, aunque se corte la luz y no haya sol.`);
-  if(pan&&st.red==='no'){
-    if(st.gen==='si'){
-      // sin red y con generador: lo que cubren los paneles, verano e invierno por separado
-      const cob=(Math.min(1,pan*VER/d)+Math.min(1,pan*INV/d))/2;
-      B.push(`Los paneles cubren <b>cerca del ${Math.min(100,Math.round(cob*100))} %</b> de tu consumo; el generador pone el resto y gastas menos bencina.`);
-    }else B.push('<b>Toda tu luz sale del sistema:</b> no pagas cuenta de luz.');
-  }else if(pan&&!sin&&st.pago>0){
-    // con red: solo cuenta lo que los paneles cubren de día
-    const cobDia=g=>Math.min(g,d*PARTE_DIA)/d;
-    const cob=(cobDia(pan*VER)+cobDia(pan*INV))/2;
-    const aho=Math.round(st.pago*cob*PARTE_VARIABLE/1000)*1000;
-    if(aho>0) B.push(`Ahorro estimado: <b>cerca de $${f(aho,0)} al mes</b> en tu cuenta de luz.`);
+  if(bat) B.push(`Con la batería llena: <b>${dTxt(bat*USE/d).replace('≈ ','cerca de ')}</b> con ${cosas} funcionando, sin red y sin sol.`);
+  if(pan&&sinRed){
+    if(gi>=d-0.01) B.push(gen?'Los paneles cubren tu consumo <b>todo el año</b>: el generador queda solo para temporales largos.':'En un día normal de invierno, los paneles cubren <b>todo tu consumo</b>: no pagas cuenta de luz.');
+    else if(gen) B.push(`Los paneles cubren <b>cerca del ${pct((R.cobV+R.cobI)/2)} %</b> de tu consumo en el año; en invierno el generador pone unos ${f(R.faltaInv)} kWh al día.`);
+    if(gi>=d-0.01||gen) B.push('Sistema <b>independiente de la red</b>: luz propia sin esperar ni pagar un empalme.');
   }
-  if(st.red==='cortes') B.push('Cuando se corta la red, el sistema <b>sigue solo</b>: no pierdes la comida del refrigerador ni el agua de la bomba.');
-  if(st.red==='no') B.push('Sistema <b>independiente de la red</b>: luz propia sin esperar ni pagar un empalme.');
-  if(st.gen==='si'&&st.red!=='no') B.push('<b>Menos bencina y menos ruido:</b> el generador queda solo como apoyo.');
+  if(R.ahorro>0) B.push(`Ahorro estimado: <b>cerca de $${f(R.ahorro,0)} al mes</b> en tu cuenta de luz.`);
+  if(st.red==='cortes'&&bat&&inv) B.push(`Cuando se corta la red, el sistema <b>sigue solo</b> con ${cosas}.`);
+  if(gen&&!sinRed) B.push('<b>Menos bencina y menos ruido:</b> el generador queda solo como apoyo.');
   $('ben').innerHTML=vacio?'':B.map(x=>`<li>${x}</li>`).join('');
+  $('rwarn').innerHTML=avisos.filter(a=>a.res).map(a=>`<div class="warn">${a.t}</div>`).join('');
 
+  // WhatsApp
   const nom=$('nom').value.trim(), com=$('com').value.trim();
   const RED={cortes:'tengo red, se corta seguido',estable:'tengo red, casi no se corta',no:'no tengo red'};
   const L=[vacio?'Hola, quiero calcular un sistema solar para mi casa o campo. ¿Me ayudan?':'Hola, calculé mi sistema solar en la calculadora SurVolt:'];
   if(nom) L.push('- Nombre: '+nom);
   if(com) L.push('- Sector y comuna: '+com);
-  if(!vacio) L.push(`- Consumo: ${f(mes,0)} kWh al mes (${f(d)} kWh al día), ${sin?'estimado por artefactos, sin boleta':'según boleta'}`);
-  if(sin&&!vacio) L.push('- Tengo o quiero usar: '+lista(APS.filter((a,i)=>st.have[i]).map(a=>a[4])));
-  if(!sin&&st.pago>0) L.push('- Pago de luz: $'+f(st.pago,0)+' al mes');
   if(st.red) L.push('- Luz: '+RED[st.red]);
-  if(st.gen) L.push('- Generador: '+(st.gen==='si'?'sí uso':'no uso'));
-  if(!vacio) L.push(`- Autonomía: ${st.dias} ${st.dias>1?'días':'día'}`,
-    `- Batería: ${bat?f(bat,2)+' kWh':'consultar'}`,
-    `- Paneles: ${pan?pan+' x 585 W':'consultar'}`,
-    `- Inversor: ${inv?inv+' kW':'consultar'} (${f(w,0)} W a la vez: ${lista(usa)||'nada marcado'})`,
-    'Quiero una cotización.');
-  $('wa').href='https://wa.me/56991589382?text='+encodeURIComponent(L.join('\n'));
+  if(st.gen) L.push('- Generador: '+(st.gen==='si'?'sí tengo':'no tengo'));
+  if(!vacio){
+    L.push(`- Consumo: ${f(mes,0)} kWh al mes (${f(d)} kWh al día), ${sin?'estimado por artefactos, sin boleta':'según boleta'}`);
+    if(sin) L.push('- Tengo o quiero usar: '+lista(APS.filter((a,i)=>st.have[i]).map(a=>a[4])));
+    if(!sin&&st.pago>0) L.push('- Pago de luz: $'+f(st.pago,0)+' al mes');
+    L.push(`- Autonomía: ${st.dias} ${st.dias>1?'días':'día'}`,
+      `- Batería: ${bat?f(bat,2)+' kWh':'consultar'}`,
+      `- Paneles: ${pan?pan+' x 585 W':'consultar'}${pan?` (invierno: ${f(gi)} de ${f(d)} kWh al día)`:''}`,
+      `- Inversor: ${inv?inv+' kW':'consultar'} (${f(w,0)} W a la vez: ${lista(usa)||'nada marcado'})`,
+      '- Ver mi cálculo: '+aLink());
+  }
+  if(AF) L.push('- Afiche: '+AF);
+  L.push(vacio?'':'Quiero una cotización.');
+  $('wa').href=WA+'?text='+encodeURIComponent(L.filter(Boolean).join('\n'));
+
+  // Simulador del inversor con este sistema
+  const sim=$('sim'), okSim=!vacio&&bat&&pan&&inv;
+  sim.hidden=!okSim;
+  if(okSim){
+    const q=new URLSearchParams({inv:String(inv),bat:String(bat),paneles:String(pan),consumo:String(Math.min(40,Math.max(1,Math.round(d*10)/10))),pvv:String(Math.round(gv*10)/10),pvi:String(Math.round(gi*10)/10)});
+    if(sinRed) q.set('red','no');
+    if(gen) q.set('gen','si');
+    if(!sin&&!sinRed&&st.pago>0&&mes>0) q.set('tarifa',String(Math.round(st.pago*PARTE_VARIABLE/mes)));
+    sim.href=SIM+'?'+q.toString();
+  }
+
+  // Barra inferior en el teléfono
+  $('sbarT').textContent=vacio?'Marca tus artefactos':[bat?f(bat,2)+' kWh':'Batería a medida',pan?pan+' paneles':'Paneles a medida',inv?inv+' kW':''].filter(Boolean).join(' · ');
+}
+
+/* Avisos: si el sistema no alcanza, se dice claro y se ofrece una salida */
+function avisosDe(R){
+  const A=[], {d,sinRed,gen,pan,rp,cubreInv,gi,inv,faltaInv}=R;
+  if(!rp&&!st.pan){
+    A.push({paso:4,res:true,t:sinRed
+      ?`<b>Para cubrir tu consumo en invierno sin red se necesitan más de 8 paneles.</b> Salidas:<ul><li>sumar un generador de apoyo (marca "Sí" en el paso 1)</li><li>bajar el consumo de invierno</li><li>un sistema a medida: escríbenos</li></ul>`
+      :'<b>Tu consumo pide más de 8 paneles.</b> Escríbenos y lo calculamos contigo.'});
+  }else if(sinRed&&pan&&faltaInv>0.01){
+    const opc=[];
+    if(cubreInv&&cubreInv>pan) opc.push(`subir a ${cubreInv} paneles`);
+    if(!gen) opc.push('sumar un generador de apoyo');
+    opc.push('usar menos en invierno (por ejemplo, la bomba o la congeladora)');
+    A.push({paso:4,res:true,t:`<b>En invierno los paneles dan ${f(gi)} kWh al día y usas ${f(d)}.</b> ${gen?'El generador pone lo que falta.':'Faltan '+f(faltaInv)+' kWh al día.'} Salidas:<ul>${opc.map(o=>`<li>${o}</li>`).join('')}</ul>`});
+  }
+  if(!R.rb) A.push({res:true,t:'<b>Necesitas más de 23,5 kWh de batería.</b> Escríbenos y armamos un banco de baterías a tu medida.'});
+  if(sinRed&&!gen&&pan&&R.bat&&!R.recarga&&faltaInv<=0.01) A.push({res:true,t:'<b>Después de un temporal de invierno</b>, la batería se recupera solo con días de buen sol. Un generador de apoyo te da tranquilidad.'});
+  if(!inv) A.push({res:true,t:'<b>Lo que enciendes a la vez supera un inversor de 8 kW.</b> Escríbenos y vemos cómo repartir la carga.'});
+  return A;
 }
 
 const SHARE='Mira, aquí puedes calcular gratis qué sistema solar necesitas para tener luz en tu casa o campo aunque se corte la red: ';
-$('share').href='https://wa.me/?text='+encodeURIComponent(SHARE+SITE);
+const SHARE_URL=SITE+'?a=vecino';
+$('share').href='https://wa.me/?text='+encodeURIComponent(SHARE+SHARE_URL);
 $('share').addEventListener('click',e=>{
   if(!navigator.share) return;
   e.preventDefault();
-  navigator.share({title:'Calcula tu sistema solar · SurVolt',text:SHARE,url:SITE}).catch(()=>{});
+  navigator.share({title:'Calcula tu sistema solar · SurVolt',text:SHARE,url:SHARE_URL}).catch(()=>{});
 });
 
 function setKwh(v){v=Math.round(+v);if(!isFinite(v)||v<1)return;st.kwh=Math.min(v,5000);st.bat=null;st.pan=null;$('kwhR').value=Math.min(600,Math.max(30,st.kwh));render()}
 $('kwh').addEventListener('input',e=>setKwh(e.target.value));
 $('kwhR').addEventListener('input',e=>{$('kwh').value=e.target.value;setKwh(e.target.value)});
 $('pago').addEventListener('input',e=>{const v=Math.round(+e.target.value);st.pago=isFinite(v)&&v>0?Math.min(v,5000000):0;render()});
-$('modo').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='sin'&&st.modo!=='sin')st.on=[...st.have];st.modo=b.dataset.m;st.bat=null;st.pan=null;render()});
+function ponModo(m){if(m==='sin'&&st.modo!=='sin')st.on=[...st.have];st.modo=m;st.bat=null;st.pan=null}
+$('modo').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ponModo(b.dataset.m);render()});
 $('have').addEventListener('change',e=>{const i=e.target.dataset.h;if(i==null)return;st.have[+i]=e.target.checked;st.on[+i]=e.target.checked;st.bat=null;st.pan=null;render()});
 $('dias').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;st.dias=+b.dataset.d;st.bat=null;render()});
 $('bats').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;st.bat=+b.dataset.b;render()});
 $('pans').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.pan=+b.dataset.p;render()});
 $('aps').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;st.on[+i]=e.target.checked;render()});
-$('red').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;st.red=st.red===b.dataset.r?null:b.dataset.r;render()});
-$('gen').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.gen=st.gen===b.dataset.g?null:b.dataset.g;render()});
+// Sin red no hay boleta: se pasa solo a estimar por artefactos
+$('red').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;st.red=st.red===b.dataset.r?null:b.dataset.r;if(st.red==='no')ponModo('sin');st.pan=null;render()});
+$('gen').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.gen=st.gen===b.dataset.g?null:b.dataset.g;st.pan=null;render()});
 $('nom').addEventListener('input',render);
 $('com').addEventListener('input',render);
 render();
+
+// La barra de abajo se esconde cuando el resultado ya está a la vista
+try{
+  const sb=$('sbar');
+  new IntersectionObserver(es=>{for(const x of es) sb.classList.toggle('off',x.isIntersecting)},{threshold:0.15}).observe($('res'));
+}catch(e){}
+window.SurVolt={calcular,st,render};
 }
 </script>
 </body>
